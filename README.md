@@ -5,6 +5,9 @@ An isometric four-stage obstacle-course game in one file, `index.html`. No build
 Big screens along the course show live coverage: `film()` renders the real scene a second time through
 a small camera and cuts between the angles in `SHOTS`. Crowd lines are in `SAY`, victory poses in `victory()`.
 
+After a fall, `closeup()` shows the runner in the water. Reactions are in `SADS` and `sadPose()`; the clock is
+stopped while one plays.
+
 ## Host it on GitHub Pages
 
 1. Push this folder to a repository.
