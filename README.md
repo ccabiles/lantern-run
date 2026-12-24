@@ -2,6 +2,9 @@
 
 An isometric four-stage obstacle-course game in one file, `index.html`. No build step.
 
+Big screens along the course show live coverage: `film()` renders the real scene a second time through
+a small camera and cuts between the angles in `SHOTS`. Crowd lines are in `SAY`, victory poses in `victory()`.
+
 ## Host it on GitHub Pages
 
 1. Push this folder to a repository.
@@ -29,7 +32,29 @@ bad rows in the Supabase table editor.
 When a stage's course changes, give it a new id in `BID` in `index.html` and allow that id
 in the database check, so times from different courses never share a table.
 
-## Tournament
+## Online rooms
+
+Up to 30 people can play one knockout tournament from their own phones, tablets or laptops. The
+host opens a room and shares its QR code, link or 5-letter code. Runs happen one at a time while
+everyone else watches about 1.5 seconds behind.
+
+Rooms use Supabase Realtime, so they need a project:
+
+1. Create a free project at supabase.com.
+2. In Realtime settings, make sure public access to channels is allowed.
+3. Copy the project URL and the **publishable** key into `ONLINE` in `index.html`, then push.
+
+The **Online room** button appears once both values are filled in. Rooms need no database tables;
+`supabase.sql` is only for the shared high scores, which use the same two values.
+
+- Keep the host's page open. A reload is fine, but the room stops if the host leaves.
+- The host can skip a player who is away, or tick **I am only hosting** to run a big shared screen.
+- Someone who joins after the start watches, and can play in the next tournament.
+- Free projects pause after about a week of little use. Restart one from its dashboard.
+- Watching costs about one message a second per device, counted against the monthly quota.
+- Results come from each player's device, so rooms suit friends rather than prize events.
+
+## Tournament on one device
 
 2 to 30 players take turns on one device. The roster and any unfinished tournament are kept in
 `localStorage`, so it can be resumed later in the same browser. Tournament times go into that
