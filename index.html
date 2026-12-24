@@ -1179,7 +1179,7 @@ function alertMe(){const q=mode==='intro'&&myTurn()?'You run first! Get ready':u
  document.title=q?"You're next! "+TITLE:myTurn()?'Your turn! '+TITLE:TITLE;return q&&`${q}, ${(myTurn()?cur():upNext()).name}.`}
 function badge(){const R=ROOM,b=$('badge'),mine=R?alertMe():'',nx=R&&upNext(),lost=R&&!R.up,gone=R&&!R.host&&R.up&&R.boss&&Date.now()-R.heard>75e3;b.hidden=!R||!(lost||gone||mine||R.watch);if(!R)document.title=TITLE;b.classList.toggle('next',!!mine&&!lost&&!gone);if(R)b.textContent=lost?'Reconnecting to the room':gone?'The host seems to be offline':mine||`Watching ${cur()?.name||''}${nx?`. Next: ${nx.name}`:''}`;if(R&&!TN&&!$('nroom').hidden)$('ns').textContent=lost?'Connecting.':gone?'The host seems to be offline.':roomLine()}
 /* lobby */
-const roomLine=()=>{const R=ROOM,n=R.people.length-(R.host&&!R.plays?1:0);return`${n} of ${MAXP} players. ${R.host?n<2?'Waiting for at least 2.':'Start when everyone is in.':'Waiting for the host to start.'}`};
+const roomLine=()=>{const R=ROOM,n=R.people.length;return`${n} of ${MAXP} players. ${R.host?n<2?'Waiting for at least 2.':'Start when everyone is in.':'Waiting for the host to start.'}`};
 const joinURL=()=>location.origin+location.pathname+'#'+ROOM.code;
 function openNet(code=''){$('nin').hidden=false;$('nroom').hidden=true;$('net').hidden=false;$('ns').textContent='';$('nname').value=store.name||'';if(code)$('ncodein').value=code;portrait($('nface'),cleanLook(store.look));(store.name?$('ncodein'):$('nname')).focus()}
 function drawRoom(){const R=ROOM;$('nin').hidden=true;$('nroom').hidden=false;$('ncode').textContent=R.code;$('nrule').value=R.rule;$('nrule').disabled=!R.host;$('nplays').parentNode.hidden=!R.host;$('nplays').checked=!R.plays;$('nstart').hidden=!R.host;
