@@ -1518,10 +1518,15 @@ function start(i,f,t=0){look=TN?TN.players[TN.order[TN.turn]].look:cleanLook(sto
 function menu(){hushScore();lit=1;TN=null;look=cleanLook(store.look);mode='menu';release();$('tip').hidden=true;load(si);cards();show('menu')}
 function ask(t,p,b){release();$('sign').hidden=true;$('pv').hidden=true;pend=[];$('tip').hidden=true;$('pt').textContent=t;$('pp').textContent=p;$('pb').replaceChildren(...b.map(([l,fn],i)=>{const e=document.createElement('button');e.textContent=l;if(!i)e.className='go';e.onclick=fn;return e}));show('panel');$('pb').firstChild.focus();$('panel').classList.toggle('won',mode==='won')}
 function pause(){if(ROOM?.watch)return roomMenu();if(mode!=='play')return;flush();if(ROOM){mode='pause';ask('Paused',`Everyone in room ${ROOM.code} is waiting for you.`,[['Resume',back],['Give up this turn',()=>{mode='over';endRun(false,'Gave up')}],['Leave room',leaveAsk]]);return}mode='pause';if(TN){ask('Paused',`${callName()} on ${STAGES[si].name}`,[['Resume',()=>{mode='play';show('play');document.activeElement?.blur()}],['Give up this turn',()=>{mode='over';lose('','','Gave up')}],['Save and leave',menu]]);return}ask('Paused',STAGES[si].name,[['Resume',()=>{mode='play';show('play');document.activeElement?.blur()}],['Restart stage',()=>start(si,full,total)],[GFX[store.gfx]||GFX.auto,e=>{e.currentTarget.textContent=gfxNext();draw()}],['Menu',menu]])}
-function cleared(){if(TN){turnDone(true);return}const n=si,b=store.best[n],rec=!b||time<b;if(rec)store.best[n]=time;const sum=total+time,f=falls?`${falls} ${falls===1?'fall':'falls'}. `:'No falls. ';fullFalls=full?(n?fullFalls:0)+falls:0;let msg=`${fmt(time)}. ${f}${rec?'That is your best time.':`Your best is ${fmt(b)}.`}`;
+// a single player who clears stages 1 to 4 in order gets the ceremony too, in a full run or one stage at a time
+let chain=[];
+function soloAward(){const sum=chain.reduce((a,c)=>a+c[0],0),f=chain.reduce((a,c)=>a+c[1],0);$('panel').hidden=true;
+ champion([{name:store.name||'You did it!',look:cleanLook(store.look),res:[{ok:true}]}],[],{line:`All four stages in ${fmt(sum)}, with ${f?f+(f===1?' fall':' falls'):'no falls'}.`,more:chain.map((c,i)=>`${STAGES[i].name.replace('The ','')} ${fmt(c[0])}`).join(' · '),
+  then(){$('hud').hidden=false;$('panel').hidden=false;($('sign').hidden?$('pb').firstChild:$('nm')).focus({preventScroll:true})}})}
+function cleared(){if(TN){turnDone(true);return}const n=si,b=store.best[n],rec=!b||time<b;if(rec)store.best[n]=time;const sum=total+time,f=falls?`${falls} ${falls===1?'fall':'falls'}. `:'No falls. ';fullFalls=full?(n?fullFalls:0)+falls:0;chain=chain.length>=n?[...chain.slice(0,n),[time,falls]]:[];let msg=`${fmt(time)}. ${f}${rec?'That is your best time.':`Your best is ${fmt(b)}.`}`;
  if(full&&n<3)ask(`${STAGES[n].name} cleared`,msg,[[`Go to ${STAGES[n+1].name}`,()=>intro(n+1,true,sum)],['Menu',menu]]);
  else if(full){if(!store.full||sum<store.full)store.full=sum;ask('The lantern is lit',`All four stages in ${fmt(sum)}. Your best full run is ${fmt(store.full)}.`,[['Run it again',()=>intro(0,true)],['Menu',menu]])}
- else ask(n===3?'The lantern is lit':`${STAGES[n].name} cleared`,msg,[...(n<3?[[`Go to ${STAGES[n+1].name}`,()=>intro(n+1,false)]]:[]),['Play again',()=>start(n,false)],['Menu',menu]]);save();offer([...(full&&n===3?[{board:0,time:sum,falls:fullFalls}]:[]),{board:n+1,time,falls}])}
+ else ask(n===3?'The lantern is lit':`${STAGES[n].name} cleared`,msg,[...(n<3?[[`Go to ${STAGES[n+1].name}`,()=>intro(n+1,false)]]:[]),['Play again',()=>start(n,false)],['Menu',menu]]);save();offer([...(full&&n===3?[{board:0,time:sum,falls:fullFalls}]:[]),{board:n+1,time,falls}]);if(n===3&&chain.length===4)soloAward()}
 function lose(t,m,why){if(TN)turnDone(false,why);else ask(t,m,[['Try stage again',()=>start(si,full,total)],['Menu',menu]])}
 /* ---------- online rooms ----------
    Everyone in a room shares one Supabase Realtime broadcast channel; no database tables are involved.
@@ -1736,12 +1741,12 @@ function standings(end=false){const n=TN.round,all=ranked(),left=all.filter(p=>p
  if(last)return champion(all,left);$('stand').hidden=false;$('stand').scrollTop=0;$('sb').firstChild.focus({preventScroll:true})}
 /* the award ceremony: third, second, then the champion with a crown, and the full results after that */
 let award=0;
-function champion(all,left){const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),i=all.findIndex(q=>ROOM&&q.id===me),id=++award;
+function champion(all,left,solo){const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),i=all.findIndex(q=>ROOM&&q.id===me),id=++award;
  $('tip').hidden=true;$('hud').hidden=true;$('champ').hidden=false;
  const line=(p,first)=>{const w=p.res.at(-1),n=STAGES[p.res.length-1]?.name;return!w?'':w.ok?`${fmt(w.time)} on ${n}`+(first&&TN.round===3&&left.length>1?', the fastest of all.':'.'):`${first?'Furthest of all: ':'Reached '}${Math.round(w.prog*100)}% of ${n}.`};
- const reveal=k=>{if(id!==award||$('champ').hidden)return;const p=all[k],first=!k,t0=performance.now();$('ct').textContent=['Champion','Second place','Third place'][k];$('ct').style.color=['#ffc64a','#dfe7ea','#e79a5b'][k];$('cw').textContent=p.name;$('cs').textContent=line(p,first);
-  $('cy').textContent=i<0?'':i===k?(first?'That is you! Congratulations!':'That is you! Well done!'):first?`You came ${nth(i+1)} of ${all.length}.`:'';$('cgo').textContent=first?'See the final results':'Skip';$('cgo').focus({preventScroll:true});sfx(first?'cheer':'next');if(first){sfx('go');celebrate();fw.grand=true;fw.end=16}
-  $('cgo').onclick=()=>{if(first){$('champ').hidden=true;$('stand').hidden=false;$('stand').scrollTop=0;$('sb').firstChild?.focus({preventScroll:true})}else{clearTimeout(next);reveal(0)}};
+ const reveal=k=>{if(id!==award||$('champ').hidden)return;const p=all[k],first=!k,t0=performance.now();$('ct').textContent=['Champion','Second place','Third place'][k];$('ct').style.color=['#ffc64a','#dfe7ea','#e79a5b'][k];$('cw').textContent=p.name;$('cs').textContent=solo?solo.line:line(p,first);
+  $('cy').textContent=solo?solo.more:i<0?'':i===k?(first?'That is you! Congratulations!':'That is you! Well done!'):first?`You came ${nth(i+1)} of ${all.length}.`:'';$('cgo').textContent=first?solo?'See your results':'See the final results':'Skip';$('cgo').focus({preventScroll:true});sfx(first?'cheer':'next');if(first){sfx('go');celebrate();fw.grand=true;fw.end=16}
+  $('cgo').onclick=()=>{if(first){$('champ').hidden=true;if(solo)return solo.then();$('stand').hidden=false;$('stand').scrollTop=0;$('sb').firstChild?.focus({preventScroll:true})}else{clearTimeout(next);reveal(0)}};
   const next=k?setTimeout(()=>reveal(k-1),3200):0;
   const run=()=>{if(id!==award||$('champ').hidden||$('cw').dataset.k!==String(t0))return;const t=(performance.now()-t0)/1000;crowned=first;try{portrait($('cface'),p.look,p.res.some(r=>r.ok),calm?.62:t%60,0)}finally{crowned=false}if(!calm)requestAnimationFrame(run)};$('cw').dataset.k=t0;run()};
  reveal(Math.min(2,all.length-1))}
@@ -1778,8 +1783,8 @@ function frame(t){const raw=(t-last)/1000||0,d=Math.min(.05,raw);last=t;if(ROOM?
  if(!broadcast(d)){if(mode!=='intro'||IN.t<OV)film(d);draw()}if(held&&IN)[IN.x,IN.y]=held;if(mode!=='menu')hud();music();requestAnimationFrame(frame)}
 self.lanternRun={lists:{HATS,TOPS,BOTS},wear:l=>look=cleanLook(l),face:(c,l,a,y)=>portrait(c,l,a==='win',.62,y||0,0,a==='win'?'':a||''),get s(){return{IN,sad,shot,filmMs,get hq(){return hq},get lvl(){return lvl},get dpr(){return dpr},ROOM,TN,P,L,I,si,mode,time,falls,respawn}},step,start,dn,look:h=>{if(h!=null)look=cleanLook({s:h%6,h:h%7,c:h%7,t:h%8,p:0,f:h%8,v:0})}};
 gfxStart();
-function boot(d){load(cl(d?.si|0,0,3));cards();show('menu');if(d?.play){start(si,!!d.full,+d.total||0);const p=L.plats[d.cp|0];if(p)place(p);time=+d.time||0;if(time)ready=0;fullFalls=+d.fullFalls||0;pause()}if(d?.pend?.length){mode='over';ask('Save your time','Your finished run is still here.',[['Menu',menu]]);offer(d.pend);$('nm').value=d.nm||''}requestAnimationFrame(frame);bootRoom()}
-const hot=self.claude?.hot;hot?.snapshot(()=>({si,pend,nm:$('nm').value,play:!TN&&(mode==='play'||mode==='pause'||mode==='intro'),full,total,fullFalls,time,cp:L.plats.indexOf(L.cp)}));
+function boot(d){load(cl(d?.si|0,0,3));cards();show('menu');if(d?.play){start(si,!!d.full,+d.total||0);const p=L.plats[d.cp|0];if(p)place(p);time=+d.time||0;if(time)ready=0;fullFalls=+d.fullFalls||0;chain=Array.isArray(d.chain)?d.chain:[];pause()}if(d?.pend?.length){mode='over';ask('Save your time','Your finished run is still here.',[['Menu',menu]]);offer(d.pend);$('nm').value=d.nm||''}requestAnimationFrame(frame);bootRoom()}
+const hot=self.claude?.hot;hot?.snapshot(()=>({si,pend,nm:$('nm').value,play:!TN&&(mode==='play'||mode==='pause'||mode==='intro'),full,total,fullFalls,chain,time,cp:L.plats.indexOf(L.cp)}));
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
 </script></body></html>
