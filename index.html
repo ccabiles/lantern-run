@@ -300,15 +300,17 @@ const STAGES=[
   slide:{x0:3200,x1:3560,y0:400,y1:592},crates:[0,310],
   gates:[{x:4570,up:.26},{x:4770,up:.21},{x:4970,up:.17}],end:{x:5130},
   zones:[[0,'Mast ladder','Hop onto the bar. Tap jump when the marker is in the gold.'],[560,'Pile hammers','Go under each hammer just after it lifts.'],[1500,'Dock hooks','Jump to catch a hook. Hold right and jump to reach the next.'],[2150,'Tide race','Tap left and right in turn to swim. Hold Drop (Down) to dive under the logs.'],[3050,'Slipway','You pick up speed on the way down. Jump off the gold lip.'],[3700,'Cargo belt','It runs against you. Keep running and hop the crates.'],[4360,'Sluice gates','Tap jump quickly to lift each gate, then run through.']]})},
-{name:'The Underpier',blurb:'Grip only, no clock',limit:0,path:[1,1220,2135,3490,4430],rock:['#5f9a86','#3b7469','#21504f'],sea:['#2f8580','#0c3f49'],pier:1,
- build:()=>({plats:[dock(0,300),dock(1130,180),dock(2060,150),dock(3390,200),dock(4340,180),dock(5380,340)],
+{name:'The Underpier',blurb:'Grip only, no clock',limit:0,path:[1,1220,2135,3490,6112,7162],rock:['#5f9a86','#3b7469','#21504f'],sea:['#2f8580','#0c3f49'],pier:1,
+ build:()=>({plats:[dock(0,300),dock(1130,180),dock(2060,150),dock(3390,200),dock(4340,180),dock(6022,180),dock(7062,200),dock(8002,340)],
   holds:[{k:'bar',x:370,w:180,y:300},{k:'bar',x:650,w:150,y:275},{k:'bar',x:910,w:150,y:310},
   ...[0,1,2,3].map(i=>({k:'lamp',x:1390+i*175,y:60,len:250,amp:.2,per:2.4,ph:i*.25})),
   ...[0,1,2].map(i=>({k:'bar',x:2290+i*170,w:70,y:305-i*14,crumble:1})),{k:'bar',x:2800,w:140,y:290},
-  ...[[4600,25,0],[4785,34,0],[4975,34,20],[5165,40,0]].map(([x,ax,ay],i)=>({k:'drift',x,y:300,w:58,ax,ay,per:2.7,ph:i*.3}))],
+  {k:'glide',x:4590,w:44,y:285},...[0,1,2,3,4,5].map(i=>({k:'rim',x:5775,y:335,ax:64,per:5.4,ph:i/6})),{k:'roll',x:7332,w:58,y:292,len:430},
+  ...[[6282,25,0],[6467,34,0],[6657,34,20],[6847,40,0]].map(([x,ax,ay],i)=>({k:'drift',x,y:300,w:58,ax,ay,per:2.7,ph:i*.3}))],
+  rails:[{x0:4590,x1:5060,y0:285,y1:432},{x0:5135,x1:5600,y0:392,dip:84}],
   spins:[[3700,2.5],[3880,-2.9],[4060,3.2],[4240,-2.7]].map(([x,w])=>({x,w,a:0})),
-  ropes:[{ax:3125,ay:70,len:300,th:.6,om:0}],end:{x:5600},
-  zones:[[0,'Keel ledges','Shuffle along by your fingertips. Leap the gaps.'],[1140,'Swinging lamps','Leap when the next lamp swings toward you.'],[2070,'Rotten planks','They snap after a moment. Do not rest here.'],[2790,'Long rope','Build a big swing, then let go.'],[3400,'Turning masts','The mast spins you around it. Jump when the arrow turns gold.'],[4350,'Drifting ledges','Tap left and right to swing your body. Jump on the forward swing as the next ledge drifts close.']]})},
+  ropes:[{ax:3125,ay:70,len:300,th:.6,om:0}],end:{x:8222},
+  zones:[[0,'Keel ledges','Shuffle along by your fingertips. Leap the gaps.'],[1140,'Swinging lamps','Leap when the next lamp swings toward you.'],[2070,'Rotten planks','They snap after a moment. Do not rest here.'],[2790,'Long rope','Build a big swing, then let go.'],[3400,'Turning masts','The mast spins you around it. Jump when the arrow turns gold.'],[4350,'Tram rail','Glide down, then jump with the handle to the curved rail before this one ends.'],[5640,'Harbour wheel','Catch the rim. Tap left and right to swing, then leap off the far side.'],[6032,'Drifting ledges','Tap left and right to swing your body. Jump on the forward swing as the next ledge drifts close.'],[7072,'Swing trolley','This rail is flat. Only your swing moves it. Ride to the end, then swing and leap.']]})},
 {name:'The Lighthouse',blurb:'Climb and time it',limit:45,path:[1],rock:['#4a6d7a','#2f5062','#1a3446'],sea:['#1d4f68','#081c33'],night:1,
  build:()=>({plats:[{k:'floor',x:284,w:252,y:500,cp:1},...[-700,FL2,FL3].map(y=>({k:'floor',x:284,w:252,y,cp:1}))],zy:[1e9,-690,FL2+10,FL3+10],
   holds:GRIPS.flatMap((q,r)=>[...q].flatMap((v,c)=>v==='.'?[]:[{k:'grip',x:330+c*80,y:-880-r*55,c,r,crumble:v==='x'?1:0,top:r===GRIPS.length-1}])),
@@ -322,9 +324,9 @@ try{Object.assign(store,JSON.parse(localStorage.getItem('lantern-run')||'{}'))}c
 const save=()=>{try{localStorage.setItem('lantern-run',JSON.stringify(store))}catch(e){}};
 let TN=null,prog=0,fullFalls=0,L,si=0,mode='menu',full=false,total=0,time=0,T=0,falls=0,zone=-1,tipT=0,shake=0,cam={x:0,y:0},parts=[],scarf=[],respawn=0,done=0;
 const I={l:0,r:0,d:0,j:0,tj:0,tl:0,tr:0},P={};
-function place(p){Object.assign(P,{x:p.k==='floor'?p.x+p.w/2:p.x+Math.min(110,p.w/2),y:p.y,vx:0,vy:0,st:'ground',on:p,h:null,face:1,grip:100,cool:0,buf:0,coy:0,ko:0,ph:0,t:0,land:0,kick:0,last:0,side:1,d:0,vd:0,dep:0,sw:0,so:0,v:0,gasp:0,miss:0,push:0});L.cp=p;scarf=[...Array(10)].map((_,i)=>({x:P.x-(P.face||1)*(7+i*1.6),y:P.y-68+i*5,px:P.x-(P.face||1)*(7+i*1.6),py:P.y-68+i*5}))}
-function load(i){si=i;L=STAGES[i].build();for(const k of ['plats','ropes','holds','masts','hammers','gates','spins','wheels','crates','sleds'])L[k]=L[k]||[];
- L.plats.forEach(p=>{p.y0=p.y;p.x0=p.x;p.dx=0;p.s=0});L.gates.forEach(q=>{q.o=0;q.lock=0});L.holds.forEach(h=>{h.w=h.w||0;h.hx=h.x;h.hy=h.y;h.br=0});L.masts.forEach(m=>m.m=0);setPath();
+function place(p){Object.assign(P,{x:p.k==='floor'?p.x+p.w/2:p.x+Math.min(110,p.w/2),y:p.y,vx:0,vy:0,st:'ground',on:p,h:null,face:1,grip:100,cool:0,buf:0,coy:0,ko:0,ph:0,t:0,land:0,kick:0,last:0,side:1,d:0,vd:0,dep:0,sw:0,so:0,v:0,gasp:0,miss:0,push:0,bar:0});L.cp=p;scarf=[...Array(10)].map((_,i)=>({x:P.x-(P.face||1)*(7+i*1.6),y:P.y-68+i*5,px:P.x-(P.face||1)*(7+i*1.6),py:P.y-68+i*5}))}
+function load(i){si=i;L=STAGES[i].build();for(const k of ['plats','ropes','holds','masts','hammers','gates','spins','wheels','crates','sleds','rails'])L[k]=L[k]||[];
+ L.plats.forEach(p=>{p.y0=p.y;p.x0=p.x;p.dx=0;p.s=0});L.gates.forEach(q=>{q.o=0;q.lock=0});L.holds.forEach(h=>{h.w=h.w||0;h.hx=h.x;h.hy=h.y;h.br=0;h.mx=0;h.ri=0});L.masts.forEach(m=>m.m=0);setPath();
  time=0;falls=0;zone=-1;prog=0;parts=[];hush();respawn=0;sad=null;wipe=0;done=0;place(L.plats[0]);movers(0);snap()}
 /* ---------- physics ---------- */
 const G=2000,RUN=390;
@@ -338,6 +340,9 @@ function movers(dt){
   if(P.h!==r)r.om*=1+(e<t?.4:-.5)*dt;r.th+=r.om*dt;r.hx=r.ax+Math.sin(r.th)*r.len;r.hy=r.ay+Math.cos(r.th)*r.len}
  for(const h of L.holds){const a=TAU*(time/h.per+h.ph);
   if(h.k==='drift'){h.hx=h.x+Math.sin(a)*h.ax;h.hy=h.y+Math.cos(a)*h.ay;h.vx=Math.cos(a)*h.ax*TAU/h.per}
+  if(h.k==='rim'){h.hx=h.x+Math.sin(a)*h.ax;h.hy=h.y-Math.cos(a)*h.ax;h.vx=Math.cos(a)*h.ax*TAU/h.per}
+  if(h.k==='roll'){if(P.h!==h&&P.st!=='air')h.mx=Math.max(0,h.mx-300*dt);h.hx=h.x+h.mx}
+  if(h.k==='glide'){if(P.h!==h&&!P.bar&&['ground','sway'].includes(P.st)){h.mx=0;h.ri=0}if(P.bar){h.hx=P.x-h.w/2;h.hy=P.y-REACH}else{const R=L.rails[h.ri];h.hx=R.x0+h.mx;h.hy=railY(R,h.hx)}}
   if(h.k==='hook')h.hy=h.y+Math.sin(a)*h.ay;
   if(h.k==='lamp'){h.th=h.amp*Math.sin(a);h.hx=h.x+Math.sin(h.th)*h.len;h.hy=h.y+Math.cos(h.th)*h.len}
   if(h.crumble){if(P.h===h)h.br+=dt;else if(h.br>0)h.br=h.br>=1.3?(h.br+=dt)>3.5?0:h.br:Math.max(0,h.br-dt)}}
@@ -371,8 +376,8 @@ function step(dt){
  if(S.limit&&time>=S.limit){time=S.limit;sfx('fail');if(respawn)respawn=0;else pickLate();sadStart();return}
  if(respawn){respawn-=dt;if(respawn<=0){respawn=0;sadStart()}cloth(dt);clear();return}
  P.t+=dt;P.cool=Math.max(0,P.cool-dt);P.buf=I.tj?.13:Math.max(0,P.buf-dt);P.coy=Math.max(0,P.coy-dt);P.land=Math.max(0,P.land-dt);
- const dir=I.r-I.l;if(dir&&!['cling','rope','swim','spin','sway','stride'].includes(P.st))P.face=dir;
- ({ground,air,stride,hang,swing,mast,hull,mantle,cling,rope,swim,spin,sway,slide,wall})[P.st]?.(dt,dir);
+ const dir=I.r-I.l;if(dir&&!['cling','rope','swim','spin','sway','stride','glide','roll'].includes(P.st)&&!P.bar)P.face=dir;
+ ({ground,air,stride,hang,swing,mast,hull,mantle,cling,rope,swim,spin,sway,slide,wall,glide,roll})[P.st]?.(dt,dir);
  if(P.st!=='air'&&P.st!=='spin'){P.d*=Math.max(0,1-10*dt);P.vd=P.miss=0}
  if(P.st==='ground'){P.grip=Math.min(100,P.grip+(P.on?.k==='pole'?6:tiring()?P.push?0:Math.abs(P.vx)<40?34:3:70)*dt);if(P.on&&P.on.cp)L.cp=P.on}
  if(P.grip<=0&&P.h&&P.st!=='rope'){sfx('fail');letGo(0,0);P.cool=9;P.lastH=null}
@@ -448,11 +453,12 @@ function air(dt,dir){
  if(P.vy>0&&!P.miss)for(const p of L.plats)if(p.k==='dock'&&P.y>p.y&&P.y<p.y+44&&P.x>p.x-24&&P.x<p.x+p.w)return mantle0(p);
  const H=L.hull;if(H){const lx=H.x0+H.W;if(P.x>lx-46&&P.x<lx+40&&P.y-REACH<=H.top+12&&P.y>H.top)return mantle0(L.plats[L.plats.length-1]);
   if(P.y>H.top&&P.x>H.x0){const a=Math.asin(cl((P.x-H.x0)/H.W,0,.985)),y=H.y0-H.H*(1-Math.cos(a));if((P.y>=y||P.x>=lx-4)&&P.vy<0)P.x=Math.min(P.x-Math.abs(P.vx)*dt-.5,lx-5);else if(P.y>=y||P.x>=lx-4){P.a=Math.acos(cl(1-(H.y0-P.y)/H.H,.12,1));P.v=Math.min(0,-P.vy*.3);setSt('hull');return}}}
- const hx=P.x,hy=P.y-REACH+4,free=h=>!(P.cool&&(P.lastH===h||!P.lastH));
+ if(P.bar)return carry(oy);
+ const hx=P.x,hy=P.y-REACH+4,free=h=>!(P.cool&&(P.lastH===h||!P.lastH||h.k==='rim'&&P.lastH.k==='rim'))&&!(h.k==='glide'&&h.ri);
  for(const r of L.ropes)if(free(r)&&Math.abs(hx-r.hx)<52&&hy>r.hy-165&&hy<r.hy+36){r.om+=P.vx/r.len*.35;return grab('swing',r)}
  for(const m of L.spins)if(free(m)&&!P.miss&&Math.abs(P.x-m.x)<28&&P.y>300&&P.y<565){P.sa=P.vx>=0?Math.PI:0;return grab('spin',m)}
  for(const m of L.masts)if(free(m)&&Math.abs(hx-m.x)<26&&hy<m.y+40&&hy>m.y-170){m.r=0;m.m=0;m.pr=0;return grab('mast',m)}
- for(const h of L.holds)if(free(h)&&h.br<1.3&&hx>h.hx-(h.w?14:36)&&hx<h.hx+h.w+(h.w?14:36)&&Math.abs(hy-h.hy)<(h.w?30:50)&&P.vy>-420){P.o=cl(hx-h.hx,0,h.w);if(h.k==='drift'){P.face=1;P.sw=-.12;P.so=P.vx*.004;return grab('sway',h)}if(h.k==='grip'){P.mv=1;P.mx=P.x;P.my=P.y;P.nq=0;return grab('wall',h)}return grab('hang',h)}
+ for(const h of L.holds)if(free(h)&&h.br<1.3&&hx>h.hx-(h.w?14:36)&&hx<h.hx+h.w+(h.w?14:36)&&Math.abs(hy-h.hy)<(h.w?30:50)&&P.vy>-420){P.o=cl(hx-h.hx,0,h.w);if(h.k==='glide'){P.face=1;P.o=h.w/2;P.v=50;P.sw=-.15;P.so=0;return grab('glide',h)}if(h.k==='roll'){P.face=1;P.o=h.w/2;P.v=0;P.sw=-.12;P.so=.6;return grab('roll',h)}if(h.k==='drift'||h.k==='rim'){if(h.k==='rim'){P.grip-=6;P.kick=0}P.face=1;P.sw=-.12;P.so=P.vx*.004;return grab('sway',h)}if(h.k==='grip'){P.mv=1;P.mx=P.x;P.my=P.y;P.nq=0;return grab('wall',h)}return grab('hang',h)}
  if(L.climb&&P.y<=L.climb.y0+110&&I.j&&P.vy>-650){P.x=L.climb.x;P.last=0;P.slip=0;grab('rope',L.climb)}}
 function mantle0(p){P.on=p;P.mx=P.x;P.my=P.y;P.h=null;P.vx=P.vy=0;P.tx=P.x<p.x+p.w/2?Math.max(P.x,p.x+16):P.x;setSt('mantle');sfx('grab')}
 function mantle(){const u=cl(P.t/.36,0,1);P.y=mix(P.my,P.on.y,Math.min(1,u*1.4));P.x=mix(P.mx,P.tx,u*u);if(u>=1){P.vx=60;setSt('ground')}}
@@ -472,9 +478,22 @@ function wall(dt){const h=P.h;P.grip-=2.4*dt;P.mv=Math.max(0,P.mv-dt*5);const u=
  if(!n&&!d&&h.top){letGo(0,-800);sfx('jump');return}
  if(!n){P.grip-=8;sfx('fail');shake=3;return}
  P.grip-=n.r-h.r>1?3:1.4;P.mx=P.x;P.my=P.y;P.mv=1;P.h=n;if(d)P.face=d;sfx('grab')}
-function sway(dt,dir){const h=P.h;P.grip-=5.5*dt;P.so+=(-38*P.sw+dir*9)*dt;P.so*=1-.35*dt;P.sw+=P.so*dt;if(Math.abs(P.sw)>.88){P.sw=Math.sign(P.sw)*.88;P.so*=.5}
+function sway(dt,dir){const h=P.h;P.grip-=(h.k==='rim'?7:5.5)*dt;P.so+=(-38*P.sw+dir*9)*dt;P.so*=1-.35*dt;P.sw+=P.so*dt;if(Math.abs(P.sw)>.88){P.sw=Math.sign(P.sw)*.88;P.so*=.5}
  P.x=h.hx+P.o;P.y=h.hy+REACH;if(I.d)return letGo(0,0);
- if(P.buf){const v=P.so*58*Math.cos(P.sw);P.grip-=3;letGo(v+dir*55+h.vx*.4,-500);sfx('jump')}}
+ if(P.buf){const v=P.so*58*Math.cos(P.sw);P.grip-=3;const m=h.k==='rim';letGo(v+dir*55+h.vx*.4,-500);if(m)P.kick=1;sfx('jump')}}
+// the tram rail: a straight slope, then a dip. The handle rolls by its own weight; a jump carries it to the next rail
+const railY=(R,x)=>{const u=cl((x-R.x0)/(R.x1-R.x0),0,1);return R.dip?R.y0+R.dip*Math.sin(u*Math.PI*.9):mix(R.y0,R.y1,u)};
+const railA=(R,x)=>{const a=cl(x,R.x0+3,R.x1-3);return Math.atan((railY(R,a+3)-railY(R,a-3))/6)};
+function glide(dt,dir){const h=P.h,R=L.rails[h.ri],a=railA(R,h.hx),end=R.x1-R.x0;P.grip-=10*dt;P.v+=(720*Math.sin(a)-.12*P.v)*dt;P.v=cl(P.v,-220,470);h.mx+=P.v*Math.cos(a)*dt;
+ if(h.mx<0){h.mx=0;P.v=Math.max(0,P.v)}if(h.mx>=end){h.mx=end;if(P.v>60){sfx('thud');shake=5;P.grip-=6;P.so=3}P.v=0}
+ P.so+=(-38*(P.sw+a*.35)-2.5*P.so)*dt;P.sw+=P.so*dt;h.hx=R.x0+h.mx;h.hy=railY(R,h.hx);P.x=h.hx+P.o;P.y=h.hy+REACH;P.ph+=P.v*dt*.05;if(I.d)return letGo(0,0);
+ if(P.buf){const v=P.v,c=h.ri===0;letGo(v*Math.cos(a)*.97+dir*50,-545+Math.min(0,v*Math.sin(a))*.35);P.kick=1;if(c){P.bar=1;P.lastH=null;P.cool=0}else P.grip-=3;sfx('jump')}}
+function carry(oy){const h=L.holds.find(h=>h.k==='glide'),R=L.rails[1],x=P.x-h.w/2,y=railY(R,x);if(P.vy>=0&&x>R.x0-26&&x<R.x1-60&&oy-REACH<=y+12&&P.y-REACH>=y-3){const v=P.vx;h.ri=1;h.mx=Math.max(0,x-R.x0);h.hx=R.x0+h.mx;h.hy=railY(R,h.hx);P.bar=0;P.o=h.w/2;P.sw=.25;P.so=0;P.kick=0;grab('glide',h);P.v=v*.94;P.grip-=9;sfx('thud');shake=4;puff(P.x,h.hy,7,'#ffe08c')}}
+// the swing trolley: a flat rail with a catch, so it only ever rolls forward, and only when a swing drags it
+function roll(dt,dir){const h=P.h;P.grip-=4.6*dt;P.so+=(-38*P.sw+dir*9)*dt;P.so*=1-.35*dt;P.sw+=P.so*dt;if(Math.abs(P.sw)>.88){P.sw=Math.sign(P.sw)*.88;P.so*=.5}
+ const pull=Math.max(0,P.so-1.4)*62;P.v+=(pull-P.v)*Math.min(1,dt*9);const m=h.mx;h.mx=Math.min(h.len,h.mx+P.v*dt);if(h.mx>=h.len&&m<h.len){sfx('grab');shake=3}
+ h.hx=h.x+h.mx;P.x=h.hx+P.o;P.y=h.hy+REACH;P.ph+=(h.mx-m)*.05;if(I.d)return letGo(0,0);
+ if(P.buf){const v=P.so*58*Math.cos(P.sw);P.grip-=3;letGo(v+dir*55,-500);P.kick=1;sfx('jump')}}
 function spin(dt){const m=P.h;P.grip-=4.5*dt;P.sa+=m.w*dt;const c=Math.cos(P.sa),n=Math.sin(P.sa);P.x=m.x+c*22;P.d=n*22;P.y=Math.min(548,P.y+20*dt);P.face=c>=0?1:-1;P.aim=c>.8;
  if(I.d)return letGo(0,0);
  if(P.buf){const ok=P.aim;letGo(c*400,-500);P.miss=ok?0:1;P.vd=ok?-P.d/.25:n*400;sfx('jump')}}
@@ -764,6 +783,7 @@ function items(){const a=[],S=STAGES[si],add=(x0,x1,f,fr,z)=>a.push({x0,x1,f,fr,
  for(const o of screens)add(o.x,o.x,()=>screenDraw(o),0,si===3?-500:pk0(o.x)-300-2e9);
  if(L.pool){add(L.pool.x0,L.pool.x1,poolDraw);for(const l of L.pool.logs)add(l.hx,l.hx,()=>logDraw(l),P.st==='swim'&&P.dep>.45?1:undefined)}
  for(const w of L.wheels)add(w.x,w.x,()=>wheelDraw(w));if(L.slide)add(L.slide.x0,L.slide.x1,slideDraw);for(const o of L.crates){const x=crateX(o);add(x,x,()=>{deckShade(x,500,()=>shBox(x-20,x+20,-24,24,462,500,sg(x),500));block(x-20,x+20,-24,24,462,38,GOLD);const s=sg(x);sides(s,x-20.5,x+20.5,-24.5,24.5,476,7,[0,RED[1],RED[2]]);line([pr(x-20,462,-24,s),pr(x+20,462,24,s)],'#d99a2b',3)})}
+ for(const R of L.rails)add(R.x0,R.x1,()=>tramDraw(R));for(const h of L.holds){if(h.k==='roll')add(h.x-10,h.x+h.w+h.len+10,()=>tramDraw({x0:h.x-6,x1:h.x+h.w+h.len+6,y0:h.y,y1:h.y,flat:1}));if(h.k==='rim'&&!h.ph)add(h.x-h.ax-14,h.x+h.ax+14,()=>rimDraw(h),undefined)}
  if(L.haul)for(const q of L.sleds)add(q.x-38,q.x+38,()=>sledDraw(q));
  for(const m of L.spins)add(m.x,m.x,()=>spinDraw(m),P.h===m?Math.cos(P.sa)*(sg(m.x).b?-1:1)+Math.sin(P.sa)<0:undefined);
  for(const p of L.plats)add(p.x,p.x+p.w,()=>plat(p),p.k==='floor'&&p.y<P.y-20&&mode!=='intro'?1:undefined,p.k==='floor'?L.plats.indexOf(p)*2-400:undefined);
@@ -774,6 +794,8 @@ function items(){const a=[],S=STAGES[si],add=(x0,x1,f,fr,z)=>a.push({x0,x1,f,fr,
  for(const m of L.hammers){const b=L.plats.find(p=>m.x>=p.x&&m.x<=p.x+p.w);add(m.x-6,m.x+6,()=>{const s=sg(m.x);foam(...pr(m.x,WATER,-54,s),12);block(m.x-6,m.x+6,-60,-48,90,WATER-90,STEEL,s)},0,(b?pk0(b.x+b.w/2):pk0(m.x))-1)}
  for(const m of L.hammers)add(m.x-42,m.x+42,()=>{const s=sg(m.x),b=m.floor-m.h,j=m.warn&&!calm?Math.sin(T*70)*3:0;for(const d of [-54,54]){if(d>0){foam(...pr(m.x,WATER,d,s),12);block(m.x-6,m.x+6,d-6,d+6,90,WATER-90,STEEL,s)}else{poly([pr(m.x-42,m.floor,-27,s),pr(m.x+42,m.floor,-27,s),pr(m.x+42,m.floor,27,s),pr(m.x-42,m.floor,27,s)],'#4a1f2255');line([pr(m.x+j,100,0,s),pr(m.x+j,b-100,0,s)],'#d8b98a',7);block(m.x-40+j,m.x+40+j,-40,40,b-105,105,m.warn?['#ffa07a','#ff6a43','#d94a2a']:RED,s);sides(s,m.x-41+j,m.x+41+j,-41,41,b-32,13,[0,GOLD[1],GOLD[2]])}}block(m.x-12,m.x+12,-66,66,78,16,STEEL,s)});
  for(const h of L.holds)add(h.hx,h.hx+h.w,()=>{const s=sg(h.hx),c=pr(h.hx,h.hy,0,s);if(h.k==='grip'){if(h.br<1.3)gripDraw(h,s)}else if(h.k==='hook'){line([[c[0],cam.y-20],[c[0],c[1]-34]],'#17404a',5);disc(c[0],c[1]-34,11,'#ffc64a');g.strokeStyle='#fff3dc';g.lineWidth=8;g.beginPath();g.arc(c[0],c[1]-10,14,-1.6,2.9);g.stroke()}
+  else if(h.k==='rim'){line([pr(h.x,h.y,0,s),c],'#12343b',9);line([pr(h.x,h.y,0,s),c],RED[0],5);block(h.hx-15,h.hx+15,-11,11,h.hy-5,10,GOLD,s)}
+  else if(h.k==='glide'||h.k==='roll')handleDraw(h,s)
   else if(h.k==='drift'){block(h.x-h.ax-10,h.x+h.w+h.ax+10,-14,-4,40,10,STEEL,s);for(const q of [.15,.85])line([pr(h.hx+h.w*q,48,-9,s),pr(h.hx+h.w*q,h.hy,-9,s)],'#0b3640',6);block(h.hx,h.hx+h.w,-16,14,h.hy-7,17,GOLD,s);sides(s,h.hx-1,h.hx+h.w+1,-16,15,h.hy+3,5,[0,RED[1],RED[2]])}
   else if(h.k==='lamp'){block(h.x-24,h.x+24,-9,9,h.y-18,14,STEEL,s);rline(pr(h.x,h.y-4,0,s),[c[0],c[1]-36]);lantern(c[0],c[1]-34,17,'#ffb84d',1);box(c[0]-20,c[1]-3,40,8,4,'#fff3dc')}
   else if(h.br<1.3){const j=h.br>.4?Math.sin(T*60)*2:0;for(const q of [.1,.9])line([pr(h.hx+h.w*q,40,-8,s),pr(h.hx+h.w*q,h.hy,-8,s)],'#0b3640',6);block(h.hx-4+j,h.hx+h.w+4+j,-15,13,h.hy-6,15,h.crumble?['#e4d9a2','#a99b72','#6b6a4e']:WOOD,s);if(h.crumble)line([pr(h.hx+20,h.hy-6,-15,s),pr(h.hx+32,h.hy-6,0,s),pr(h.hx+26,h.hy-6,13,s)],'#3b3a2c',2)}},undefined,h.k==='grip'?-397:undefined);
@@ -797,6 +819,15 @@ function poolDraw(){const q=L.pool,s=sg(q.x0+5),S=STAGES[si],n=4;for(let i=n;i>=
  sides(s,q.x0,q.x1,-68,68,q.y-8,64,STEEL);sides(s,q.x0,q.x1,-69,69,q.y+10,9,[0,GOLD[1],GOLD[2]]);lid(s,q.x0,q.x1,-68,68,q.y-8,STEEL[0]);lid(s,q.x0+4,q.x1-4,-60,60,q.y-6,'#2b8e9c');lid(s,q.x0+4,q.x1-4,-60,-46,q.y-6,'#1c6c7a');
  const L0=q.x1-q.x0,k=(q.cur-50)/95;for(let i=0;i<34;i++){const u=((rnd(i)*L0-T*(70+rnd(i+3)*40))%L0+L0)%L0,x=q.x0+u,w=Math.min(18+rnd(i+6)*26,q.x1-6-x),d=-52+rnd(i+9)*104;if(w>4&&u>6)line([pr(x,q.y-6,d,s),pr(x+w,q.y-6,d,s)],'#dff6ef88',2.5)}
  if(k>.02)for(let i=0;i<5;i++){const u=((i/5-T*.22)%1+1)%1,x=q.x0+12+u*(L0-24),a=[];for(let d=-58;d<=58;d+=8)a.push(pr(x+Math.cos(d*.05)*10,q.y-8-k*7,d,s));g.globalAlpha=k*.85;line(a,'#fff6e2',6);g.globalAlpha=1}}
+// an overhead rail on two harbour posts, held up by rods
+function tramDraw(R){const s=sg(R.x0+5),n=R.dip?26:1,off=R.flat?0:22,P0=(x,k=0)=>pr(x+(x<=R.x0?0:x>=R.x1?off*2:off),railY(R,x)-17+k,0,s),A=[...Array(n+1)].map((_,i)=>P0(mix(R.x0,R.x1,i/n)));
+ for(const x of[R.x0+8,R.x1-8]){const y=railY(R,x)-17,u=x+(R.flat?0:x>R.x0+20?off*2:0),b=pr(u,WATER,-74,s);foam(b[0],b[1],16);block(u-8,u+8,-82,-66,y-46,WATER-y+46,STEEL,s);block(u-6,u+6,-82,8,y-46,11,GOLD,s);line([pr(u,y-36,0,s),pr(u,y,0,s)],'#12343b',6)}
+ line(A,'#12343b',15);line(A,'#3d7480',10);line(A.map(v=>[v[0],v[1]-3]),'#a9d3d3',2.5);for(const e of[A[0],A.at(-1)]){disc(e[0],e[1],9,'#12343b');disc(e[0],e[1],6,'#e8472f')}
+ if(!R.flat&&!R.dip||R.dip)for(const u of[.88,.94,1]){const v=P0(mix(R.x0,R.x1,u));disc(v[0],v[1],3.4,'#ffc64a')}}
+function handleDraw(h,s){const m=h.hx+h.w/2,a=h.k==='glide'&&!P.bar?railA(L.rails[h.ri],h.hx):0,c=pr(m,h.hy,0,s),up=pr(m,h.hy-17,0,s),t=P.h===h?P.ph:0,e=x=>pr(m+x,h.hy-17+Math.tan(a)*x,0,s);
+ for(const x of[-13,13]){const q=e(x);line([q,pr(m+x,h.hy,0,s)],'#12343b',7);line([q,pr(m+x,h.hy,0,s)],'#ffc64a',3.5);disc(q[0],q[1]-4,8,'#12343b');disc(q[0],q[1]-4,5.5,'#ffc64a');line([[q[0]-Math.cos(t)*4,q[1]-4-Math.sin(t)*4],[q[0]+Math.cos(t)*4,q[1]-4+Math.sin(t)*4]],'#12343b',2)}
+ const l=pr(m-36,h.hy,0,s),q=pr(m+36,h.hy,0,s);line([l,q],'#12343b',13);line([l,q],'#e8472f',8);line([[l[0],l[1]-2],[q[0],q[1]-2]],'#ff9a78',2.5);for(const v of[l,q])disc(v[0],v[1],6,'#ffc64a')}
+function rimDraw(h){const s=sg(h.x),o=[...Array(37)].map((_,i)=>pr(h.x+Math.cos(i/36*TAU)*h.ax,h.y+Math.sin(i/36*TAU)*h.ax,-4,s)),b=pr(h.x,WATER,-40,s),c=pr(h.x,h.y,-4,s);foam(b[0],b[1],20);block(h.x-10,h.x+10,-50,-30,h.y-10,WATER-h.y+10,WOOD,s);block(h.x-7,h.x+7,-50,0,h.y-6,12,STEEL,s);line(o,'#12343b',14);line(o,'#fff3dc',8);line(o.map(v=>[v[0]-1,v[1]-1]),'#ffffff88',2);disc(c[0],c[1],15,'#12343b');disc(c[0],c[1],10,'#ffc64a')}
 // rails and the lift that lowers the load out of the way
 function railDraw(){const H=L.haul,s=sg(H.x0),a=L.sleds[0],z=H.goal+42,z0=H.goal-194,q=(x,d)=>pr(x,500,d,s);for(const d of[-24,24]){line([q(5545,d),q(z,d)],'#1c2a30',7);line([q(5545,d-1),q(z,d-1)],'#8fb0b4',2.5)}
  poly([q(z0,-40),q(z,-40),q(z,40),q(z0,40)],'#12343b55');line([q(z0,-40),q(z,-40),q(z,40),q(z0,40),q(z0,-40)],'#12343b',7);g.setLineDash([14,14]);line([q(z0,-40),q(z,-40),q(z,40),q(z0,40),q(z0,-40)],'#ffc64a',5);g.setLineDash([])}
@@ -824,7 +855,7 @@ function waterShade(S){const on=(x,m=420)=>{const q=pr(x,WATER);return q[0]>cam.
   else if(p.k==='barrel'){const s=sg(p.x),cx=p.x+p.w/2,o=[];for(let i=0;i<14;i++)for(const d of[-46,46])o.push(shAt(cx+Math.cos(i/14*TAU)*64,p.y+64-Math.sin(i/14*TAU)*64,d,s));shp(hullOf(o));for(const d of[-55,55])for(const k of[-50,50])shBar(pr(cx+k,W,d,s),shAt(cx,p.y+64,d,s),9)}
   else for(const[s,a,b]of parts2(p)){const D=p.k==='beam'?27:p.k==='barge'?66:p.k==='belt'?60:HD;if(p.k==='barge'){shBox(p.x-12,p.x+p.w+12,-66,66,p.y+14,W,s);continue}shBox(a,b,-D,D,p.y,p.y+24,s);
    const n=Math.max(1,Math.round((b-a)/190)),e=Math.max(4,D-14);for(let i=0;i<=n;i++)for(const d of[-e,e]){const x=a+14+(b-a-28)*i/n;shBar(pr(x,W,d,s),shAt(x,p.y+20,d,s),15)}}}
- for(const w of L.wheels){if(!on(w.x))continue;const s=sg(w.x),R=122,cy=506-R,q=(a,r)=>shAt(w.x,cy+Math.cos(a)*r,Math.sin(a)*r,s);for(const d of[-R-12,R+12])shBar(pr(w.x,W,d,s),shAt(w.x,cy-8,d,s),9);let l=q(0,R-3);for(let i=1;i<=24;i++){const n=q(i/24*TAU,R-3);shBar(l,n,8);l=n}for(const a of w.sp)shBar(q(0,0),q(w.a+a,R),7)}
+ for(const w of L.wheels){if(!on(w.x))continue;const s=sg(w.x),R=122,cy=506-R,q=(a,r)=>shAt(w.x,cy+Math.cos(a)*r,Math.sin(a)*r,s);for(const d of[-R-12,R+12])shBar(pr(w.x,W,d,s),shAt(w.x,cy-8,d,s),9);const N=mode==='intro'?10:24;let l=q(0,R-3);for(let i=1;i<=N;i++){const n=q(i/N*TAU,R-3);shBar(l,n,8);l=n}for(const a of w.sp)shBar(q(0,0),q(w.a+a,R),7)}
  for(const m of L.hammers){if(!on(m.x))continue;const s=sg(m.x),b=m.floor-m.h;for(const d of[-54,54])shBar(pr(m.x,W,d,s),shAt(m.x,90,d,s),10);shBar(shAt(m.x,84,-66,s),shAt(m.x,84,66,s),14);shBox(m.x-40,m.x+40,-40,40,b-105,b,s)}
  for(const m of L.spins)if(on(m.x)){const c=pr(m.x,W);shRound(c[0],c[1],0,11,W-210);shRound(c[0],c[1],0,20,16)}
  for(const m of L.masts)if(!m.up&&on(m.x)){const s=sg(m.x),t=m.y-m.n*m.gap-10;shBar(pr(m.x,W,-14,s),shAt(m.x,t,-14,s),14);for(let i=0;i<m.n;i++)shBar(shAt(m.x,m.y-i*m.gap+6,-40,s),shAt(m.x,m.y-i*m.gap+6,40,s),6)}
@@ -837,7 +868,9 @@ function waterShade(S){const on=(x,m=420)=>{const q=pr(x,WATER);return q[0]>cam.
  else shBox(270,560,285,365,606,W,segs[0]);
  // the things you swing from
  for(const r of L.ropes)if(on(r.ax,600)){const s=sg(r.ax),a=shAt(r.ax,r.ay,0,s),b=shAt(r.hx,r.hy,0,s);shBar(a,b,5);shRound(b[0],b[1],0,9,0)}
- for(const h of L.holds){if(h.k==='grip'||h.br>=1.3||!on(h.hx))continue;const s=sg(h.hx),w=h.w||0;if(h.k==='lamp'||h.k==='hook'){const b=shAt(h.hx,h.hy,0,s);if(h.k==='lamp')shBar(shAt(h.x,h.y,0,s),b,5);else shBar(shAt(h.hx,h.hy-90,0,s),b,5);shRound(b[0],b[1],0,14,0)}else shBox(h.hx,h.hx+w,-15,14,h.hy-6,h.hy+10,s)}
+ for(const R of L.rails)if(on((R.x0+R.x1)/2,700)){const s=sg(R.x0+5);let a=null;for(let i=0;i<=10;i++){const x=mix(R.x0,R.x1,i/10),b=shAt(x+22,railY(R,x)-17,0,s);if(a)shBar(a,b,9);a=b}for(const x of[R.x0+8,R.x1+36])shBar(pr(x,W,-74,s),shAt(x,railY(R,x)-60,-74,s),13)}
+ for(const h of L.holds){if(h.k==='roll'&&on(h.x+h.len/2,700)){const s=sg(h.x);shBar(shAt(h.x,h.y-17,0,s),shAt(h.x+h.w+h.len,h.y-17,0,s),9);for(const x of[h.x+2,h.x+h.w+h.len-2])shBar(pr(x,W,-74,s),shAt(x,h.y-60,-74,s),13)}if(h.k==='rim'&&!h.ph&&on(h.x)){const s=sg(h.x),q=i=>shAt(h.x+Math.cos(i/18*TAU)*h.ax,h.y+Math.sin(i/18*TAU)*h.ax,0,s);for(let i=0;i<18;i++)shBar(q(i),q(i+1),8);shBar(pr(h.x,W,-40,s),shAt(h.x,h.y,-40,s),15)}
+  if(h.k==='grip'||h.br>=1.3||!on(h.hx))continue;const s=sg(h.hx),w=h.w||0;if(h.k==='lamp'||h.k==='hook'){const b=shAt(h.hx,h.hy,0,s);if(h.k==='lamp')shBar(shAt(h.x,h.y,0,s),b,5);else shBar(shAt(h.hx,h.hy-90,0,s),b,5);shRound(b[0],b[1],0,14,0)}else shBox(h.hx,h.hx+w,-15,14,h.hy-6,h.hy+10,s)}
  for(const o of scene){const c=wp(o.X,o.Z,W);if(c[0]<cam.x-300||c[0]>cam.x+VW+300||c[1]<cam.y-200||c[1]>cam.y+VH+200)continue;const P0=(x,z,h)=>{const q=wp(o.X+x+h*SH,o.Z+z,W);return q};
   if(o.t==='boat'){shp(hullOf([P0(-58,20,14),P0(-58,-20,14),P0(44,-20,14),P0(70,0,14),P0(44,20,14)]));shp([P0(48,0,16),P0(0,0,112),P0(-44,0,20)])}
   else{shRound(c[0],c[1],0,74,26);if(o.t==='house')shp(hullOf([P0(-36,-32,20),P0(36,-32,20),P0(36,32,20),P0(-36,32,20),P0(-48,-44,90),P0(48,-44,90),P0(48,44,90),P0(-48,44,90),P0(-20,0,135),P0(20,0,135)]));else shRound(c[0]+16,c[1],0,28,66)}}
@@ -1085,12 +1118,13 @@ function pose(){const f=P.face,s=P.st,q=Math.sin,w=P.ph;let hd,lean=0,crouch=0,A
   else if(P.on?.k==='pole'){const k=calm?0:q(T*(P.land>.05?26:3.1))*(P.land>.05?9:3);crouch+=3;lean=k*.6;lh=17;A=[[19,-66+k],[-19,-66-k]];F=[[4,0],[-4,0]]}
   else{const m=calm?0:1,n=standing(T,m);A=n.A;F=n.F;lh=n.lh;hw=n.hw;crouch-=q(T*2.4)*.8*m-.2;lean=1+q(T*.8)*.6*m;crouch-=2.6}if(mode==='won')return victory()}
  else if(s==='stride'){const u=Math.min(1,P.t/STRIDE),k=1-u*2;if(P.bad){lean=-9;crouch=6;A=[[22,-88],[-24,-76]];F=[[12,-9],[-6,0]]}else{lean=5;crouch=2;A=[[-20*k,-66],[20*k,-62]];lh=20;F=[[24*-k,-Math.sin(u*Math.PI)*17],[24*k,0]]}}
+ else if(P.bar){A=[[7,-REACH],[-7,-REACH]];lh=8;F=[[12,-26],[-4,-20]];lean=5}
  else if(s==='air'){lh=20;const k=cl((P.vy||0)/430,-1,1),X=(a,b,c)=>a.map((v,i)=>v.map((n,j)=>k<0?mix(b[i][j],n,-k):mix(b[i][j],c[i][j],k))); // push off, tuck, reach for the landing
   lean=mix(9,2,(k+1)/2);A=X([[20,-100],[-15,-52]],[[24,-82],[-20,-76]],[[21,-94],[-19,-92]]);F=X([[17,-24,-.2],[-19,-3,1.2]],[[17,-27,0],[-3,-23,.7]],[[17,-4,-.4],[-10,-10,.6]])}
  else if(s==='hang'){const k=q(P.ph)*8;A=[[8+k,-REACH],[-8-k,-REACH]];lh=3;F=[[5,-2+(calm?0:q(T*3)*2)],[-7,-4]]}
  else if(s==='wall'){const k=P.mv;A=[[8,-REACH-(k>.5?16:0)],[-8,-REACH+16-k*10]];hd=-18;wall=1;lh=3;F=[[10,-24+k*10],[-9,-7-k*12]];crouch=3}
  else if(s==='slide'){lean=-5;crouch=12;lh=24;A=[[20,-52],[-16,-54]];F=[[17,0],[-13,0]]}
- else if(s==='sway'){A=[[7,-REACH],[-7,-REACH]];lh=3;const k=P.so*2;F=[[4+k,-4],[-4+k,-7]]}
+ else if(s==='sway'||s==='roll'||s==='glide'){A=[[7,-REACH],[-7,-REACH]];lh=3;const k=P.so*2;F=[[4+k,-4],[-4+k,-7]]}
  else if(s==='spin'){const c=-22*Math.cos(P.sa)*f;hd=-P.d;A=[[c,-84],[c,-58]];F=[[c*.6,-22],[c*.6,-8]];crouch=4}
  else if(s==='swim'){const k=P.ph,b=q(T*11)*7;A=[[10+k*6,-72-k*30],[10-k*6,-72+k*30]];lh=15;F=[[b,-2],[-b,-2]]}
  else if(s==='mast'){A=[[0,-REACH],[0,-REACH]];lh=24;F=[[8,-13],[3,-9]]}
@@ -1104,8 +1138,9 @@ const was0={k:'',T:-9,t0:-9,r:null,from:null,f:1};
 function moving(){const p=pose(),b=was0,k=P.st+(P.on?.k==='pole')+!!P.lift+!!P.push+(tiring()&&P.grip<55)+(Math.abs(P.vx)>RUN*.08)+mode,r=[p.hx-P.x,p.hy-P.y,p.nx-P.x,p.ny-P.y,...p.A.flatMap(v=>v.slice(0,2)),...p.F.flatMap(v=>v.slice(0,2)),p.lh,p.tw||0];
  if(T<b.T||T-b.T>.25||p.f!==b.f)b.from=null;else if(k!==b.k){b.from=b.r;b.t0=T}const u=cl((T-b.t0)/.12,0,1),e=u*u*(3-2*u),o=b.from&&u<1?r.map((v,i)=>mix(b.from[i],v,e)):r;Object.assign(b,{k,T,r:o,f:p.f});
  return{...p,hx:o[0],hy:o[1],nx:o[2],ny:o[3],A:[[o[4],o[5]],[o[6],o[7]]],F:[[o[8],o[9],p.F[0][2]],[o[10],o[11],p.F[1][2]]],lh:o[12],tw:o[13]}}
-function runner(){if(P.st==='gone')return;const D0=P.d||0,p=moving(),s=sg(P.x),st=P.st,c=pr(P.x,P.y,D0);let an=0,oy=0;
- if(st==='swing'){an=-P.h.th*.9;oy=-REACH}else if(st==='sway'){an=-P.sw;oy=-REACH}else if(st==='swim'){an=1.32;oy=-41}else if(P.ko){an=-P.t*7;oy=-45}else if(st==='hull')an=-(P.phi||0)*.75;
+const unseen=()=>{if(g===fg)return false;const c=pr(P.x,P.y);return c[0]<cam.x-190||c[0]>cam.x+VW+190||c[1]<cam.y-120||c[1]>cam.y+VH+230};
+function runner(){if(P.st==='gone'||unseen())return;const D0=P.d||0,p=moving(),s=sg(P.x),st=P.st,c=pr(P.x,P.y,D0);let an=0,oy=0;
+ if(st==='swing'){an=-P.h.th*.9;oy=-REACH}else if(st==='sway'||st==='glide'||st==='roll'){an=-P.sw;oy=-REACH}else if(st==='swim'){an=1.32;oy=-41}else if(P.ko){an=-P.t*7;oy=-45}else if(st==='hull')an=-(P.phi||0)*.75;
  const sn=Math.sin(an),turn=an?Math.atan2(.866*sn,Math.cos(an)-(s.b?-.5:.5)*sn):0,loose=!an&&!P.ko&&st!=='wall'&&scarf.length>7;
  // facing along the course, or into the wall while climbing it
  let h=s.b?Math.PI-.9:.9;if(p.wall){h=s.b?.9-Math.PI:Math.PI-.9;p.f=1}
@@ -1118,6 +1153,8 @@ function tag(){const p=TN&&mode==='play'&&TN.players[TN.order[TN.turn]];if(!p||P
  if(TN.rule==='three')for(let i=0;i<3;i++)disc(c[0]-14+i*14,y-f-6,4.5,i<3-falls?'#ffc64a':'#12343b')}
 const keyName=()=>$('bJ').offsetParent?'Jump':'Space';
 function callout(x,y,text,hot){const f=Math.max(17,15/sc);g.font=`800 ${f}px "Zen Maru Gothic",system-ui,sans-serif`;const w=g.measureText(text).width+f*1.5,h=f*2,b=calm?0:Math.abs(Math.sin(T*7))*4;box(x-w/2-3,y-h/2-3-b,w+6,h+6,h/2+3,'#12343b');box(x-w/2,y-h/2-b,w,h,h/2,hot?'#e8472f':'#ffc64a');g.fillStyle=hot?'#fff':'#12343b';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1-b);g.textAlign='start';g.textBaseline='alphabetic'}
+function tramCue(){if(mode!=='play'||ready>0||respawn)return;const c=pr(P.x,P.y),h=P.h;if(P.st==='glide'){const R=L.rails[h.ri],k=h.mx/(R.x1-R.x0);if(k>.84)callout(c[0],c[1]-176,'Jump!',1)}
+ else if(P.st==='roll'||P.st==='sway'&&h.k==='rim'){const last=h.k==='rim'||h.mx>=h.len-1,far=h.k==='rim'?h.hx>h.x-10:1;if(last&&far&&P.so>3.9&&P.sw>-.35)callout(c[0],c[1]-176,'Jump!',1);else callout(c[0],c[1]-176,P.so>=0?'Tap right':'Tap left')}}
 function breath(){if(!L.haul||mode!=='play'||ready>0||respawn||P.st!=='ground'||!tiring())return;const c=pr(P.x,P.y);if(P.push){if(L.sleds[0].o===0)callout(c[0],c[1]-136,P.grip>5?`Tap ${keyName()} to shove`:'Keep going!')}else if(L.sleds[0].o>=1&&P.grip<55)callout(c[0],c[1]-136,Math.abs(P.vx)<40?'Catching breath...':'Too tired! Stand still')}
 /* on the twin walls: where the next jump lands, and when to press */
 function wallCue(){if(si!==3||mode!=='play')return;const st=P.st==='ground'&&P.on===L.plats[0],c=L.chim;if(!st&&P.st!=='cling')return;
@@ -1127,7 +1164,7 @@ function wallCue(){if(si!==3||mode!=='play')return;const st=P.st==='ground'&&P.o
  const me=pr(P.x,P.y),sl=!st&&c.slick.some(q=>q[0]===P.side&&P.y-50>q[1]&&P.y-50<q[2]);callout(me[0]-k*(st?62:46),me[1]-(st?142:128),st?`Press ${keyName()}`:sl?'Slippery! Jump!':P.y>-250?`${keyName()} again!`:'Jump!',!st)}
 /* on the last rope: which side to tap next */
 function ropeCue(){if(P.st!=='rope'||mode!=='play')return;const c=pr(P.x,P.y),y=c[1]-30,z=P.slip>0;for(const k of[-1,1]){const on=!z&&P.last!==k,x=c[0]+k*72;disc(x,y,23,'#12343b');disc(x,y,19,on?'#ffc64a':'#3a5a62');poly([[x+k*9,y],[x-k*6,y-9],[x-k*6,y+9]],on?'#12343b':'#7d979c')}}
-function ui(){tag();wallCue();ropeCue();const m=P.h;if(P.st==='mast'&&mode==='play'){const c=pr(m.x,P.y-REACH),x=c[0]+58,y=c[1]-14;box(x,y,150,28,8,'#12343b');box(x+6+138*.32,y+6,138*.36,16,4,'#ffc64a');box(x+3+138*(m.sp||0),y+2,7,24,3,'#fff')}
+function ui(){tag();wallCue();tramCue();ropeCue();const m=P.h;if(P.st==='mast'&&mode==='play'){const c=pr(m.x,P.y-REACH),x=c[0]+58,y=c[1]-14;box(x,y,150,28,8,'#12343b');box(x+6+138*.32,y+6,138*.36,16,4,'#ffc64a');box(x+3+138*(m.sp||0),y+2,7,24,3,'#fff')}
  if(P.lift&&P.st==='ground'){const c=pr(P.x,P.y),q=P.lift.o;box(c[0]-62,c[1]-120,16,96,5,'#12343b');box(c[0]-59,c[1]-27-90*q,10,90*q,4,'#ffc64a')}}
 function draw(tv){if(!tv)view();if(!tv&&stillsReady()&&IN.t>=DIVE){drawStills();const k=dpr*sc;g.setTransform(k,0,0,k,0,0);lightsOver();return}
  faces=[];const S=STAGES[si],k=tv?sc:dpr*sc,K=tv?.flip?-k:k,OX=tv?.flip?384:0;g.setTransform(k,0,0,k,0,0);g.lineCap='butt';g.lineJoin='round';sea(S);
@@ -1142,7 +1179,7 @@ function draw(tv){if(!tv)view();if(!tv&&stillsReady()&&IN.t>=DIVE){drawStills();
  for(const o of all){const a=pr(o.x0,300),b=pr(o.x1,300);if(b[0]<cam.x-260||a[0]>cam.x+VW+260)continue;const host=si!==3&&hosts.find(b=>(b[0]!==o.x0||b[1]!==o.x1)&&o.x0>=b[0]&&o.x1<=b[1]),side=(x0,x1)=>fx<x0?!sg(x0).b:fx>x1?sg(x1).b:0,front=o.fr!==undefined?o.fr:host&&(fx<host[0]||fx>host[1])?side(...host):side(o.x0,o.x1);let z=key(o.x0,o.x1);if(!base.some(b=>b[0]===o.x0&&b[1]===o.x1))for(const b of base)if(o.x0>=b[0]&&o.x1<=b[1])z=Math.max(z,key(...b)+1+z*1e-4);(front?fore:back).push({k:o.z??z,f:o.f})}
  const run=a=>a.sort((x,y)=>x.k-y.k).forEach(o=>{g.lineCap='butt';o.f()});run(back);
  if(si===3){const y=P.y;if(y<FL2-100||mode==='won'||mode==='intro'){const a=pr(410,L.climb.y0+90),b=pr(410,TOPY+10);{rline(a,b);for(let v=L.climb.y0;v>TOPY+20;v-=24){const c=pr(410,v);if(c[1]>cam.y-20&&c[1]<cam.y+VH+20)line([[c[0]-4,c[1]],[c[0]+4,c[1]-8]],'#7b5636',2)}}}}
- if(sh&&sh.p)sh.f();if(!tv&&P.st!=='gone'){const c=pr(P.x,P.y-50,P.d||0);sprite(c[0],c[1],runner,RP,sh&&sh.p&&sh.cast)}else runner();run(fore);
+ if(sh&&sh.p)sh.f();if(!tv&&unseen());else if(!tv&&P.st!=='gone'){const c=pr(P.x,P.y-50,P.d||0);sprite(c[0],c[1],runner,RP,sh&&sh.p&&sh.cast)}else runner();run(fore);
  if(!tv){gradeView();g.setTransform(K,0,0,k,OX+(-cam.x+sx)*K,(-cam.y+sy)*k);ui()}
  for(const p of parts){const c=pr(p.x,p.y);g.globalAlpha=cl(p.l*2,0,1);if(hq){const z=Math.max(1,Math.round(p.r/PX))*PX;g.fillStyle=p.c;g.fillRect(Math.round((c[0]-z)/PX)*PX,Math.round((c[1]-z)/PX)*PX,z*2,z*2)}else disc(c[0],c[1],p.r,p.c)}g.globalAlpha=1;if(tv)return;
  if(fw){g.setTransform(k,0,0,k,0,0);drawFireworks()}
@@ -1283,7 +1320,7 @@ function broadcast(d){if(!sad){if(respawn>0&&respawn<.16&&!calm){draw();drawWipe
 const SAY={start:['You can do it!','Go, go, go!','We believe in you!','Light that lantern!','Deep breath!','Today is your day!','Show us that jump!','Run like the wind!','Eyes forward!','My favourite runner!','Do not look down!','I brought snacks!','Best seat in the harbour!','Nice scarf!','Woo-hoo!','Make it look easy!',
   'I skipped lunch for this!','My gran could do this! She is very fit.','You have great knees!','Wave if you can hear me!','I told everyone we are cousins!','Win, and I will share my chips!','Your shoelaces look excellent!','I trained by watching!','You were born damp for this!','Be brave! Be bouncy!','Remember to breathe!','I believe in your ankles!','Legs, do not fail us now!','One step at a time! But fast!','I made a sign! I dropped my sign!','Whatever happens, great hair!','You make me want to exercise! Nearly.','Go on, make the seagulls jealous!','Your best is plenty!','I have been clapping since breakfast!'],
  mid:['Keep going!','Look at you go!','You make that look fun!','I would have fallen by now!','I dropped my sandwich!','Smooth as butter!','Do that again, I blinked!','How are you not tired?','I am tired just watching!','That was illegal levels of cool!','My heart cannot take this!','Yes! Yes! Yes!','Halfway to a hot drink!','Stay loose!','You are flying!','Somebody hold my hat!','The fish are impressed!','Even the seagulls went quiet!','I forgot to breathe!','Tell your feet I love them!','One more! Then one more!','That is going on the fridge!','Stronger than you think!','Wow! And also, wow!'],
- stage:[['Mind those wheels!','The buoys are wobbly!','Time that ferry!','Never trust a barrel!','The ferry takes no tickets!','Wheels go round, you go through!','Mind the skinny gaps!','Wait for the big gap!','Put your back into it!','Push now, breathe later!','Those crates are full of bricks!','Free delivery!'],['Kick, kick, kick!','Hop the crates!','Watch the hammers!','Hammer time is not hug time!','Swim like dinner is ready!','That belt is going the wrong way!'],['Hold on tight!','Trust your fingers!','Wait for the gold arrow!','Fingers of steel!','Do not sneeze!','Do not let go! Except when you should!'],['Straight to the top!','Pick your holds!','Up the ladder!','Left, right, left!','The lantern is waiting!','I can see your house from here!','The stairs were closed, sorry!','Skip the cracked ones!']],
+ stage:[['Mind those wheels!','The buoys are wobbly!','Time that ferry!','Never trust a barrel!','The ferry takes no tickets!','Wheels go round, you go through!','Mind the skinny gaps!','Wait for the big gap!','Put your back into it!','Push now, breathe later!','Those crates are full of bricks!','Free delivery!'],['Kick, kick, kick!','Hop the crates!','Watch the hammers!','Hammer time is not hug time!','Swim like dinner is ready!','That belt is going the wrong way!'],['Hold on tight!','Trust your fingers!','Wait for the gold arrow!','Fingers of steel!','Do not sneeze!','Do not let go! Except when you should!','Mind the gap in the rail!','Swing it! Swing it!','Tickets please!','Take the handle with you!'],['Straight to the top!','Pick your holds!','Up the ladder!','Left, right, left!','The lantern is waiting!','I can see your house from here!','The stairs were closed, sorry!','Skip the cracked ones!']],
  fall:['Shake it off!','Up you get!','So close!','Try again!','That looked cold!','Ten out of ten splash!','The sea says hello!','We saw nothing!','Lovely dive, wrong event!','Free bath!','Falling is just practice!','You will laugh about this later!','Did you find my keys down there?','Everyone falls! Not everyone gets up!','The water started it!','Towel! Somebody fetch a towel!','That one did not count!','Brave try!'],
  win:['You did it!','Incredible!','What a finish!','I am crying!','Encore!','Unbelievable!','Hooray!','I knew it!','Best run ever!','I am telling my whole street!','My voice is gone! Worth it!','Sign my sandwich!','I never doubted you! Much!','Do it backwards next!','Somebody hug me!','I am naming my boat after you!','That was beautiful!','Teach me!','Legend!','I spilled everything! Do not care!','Look at that pose!','We are all so proud!','Frame that finish!','Drinks are on the harbour master!']};
 let faces=[],talk=[],bag=[],talkT=0,nextTalk=0,fw=null;
@@ -1324,7 +1361,7 @@ function drawFireworks(){if(!fw)return;const k=cl(Math.min(fw.t*1.2,(fw.end+2-fw
 // t runs through: title in the dark (to OV), the whole course lighting up (to DIVE), dive in (to A), flight over it (to B), the runner alone (to C)
 const OV=2.3,DIVE=5.3;
 let IN=null,lit=1;
-function intro(i,f,t=0){audio();full=f;total=t;load(i);release();const A=DIVE+2.6,B=A+(i===3?9:10);IN={i,t:0,shot:0,want:0,A,B,C:B+2.2,x:P.x,y:P.y,part:0,zone:-1,z:0,on:0,...survey()};mode='intro';coarse=1;size();show('intro');document.activeElement?.blur?.();
+function intro(i,f,t=0){audio();full=f;total=t;load(i);release();const A=DIVE+2.6,B=A+(i===3?9:cl(L.end.x/560,10,14));IN={i,t:0,shot:0,want:0,A,B,C:B+2.2,x:P.x,y:P.y,part:0,zone:-1,z:0,on:0,...survey()};mode='intro';coarse=cl(store.pan||.8,.5,1);size();show('intro');document.activeElement?.blur?.();
  const S=STAGES[i];$('ck').textContent=`Stage ${['one','two','three','four'][i]} of four`;$('cn').textContent=S.name;$('cl').textContent=S.limit?`${S.limit} seconds`:'No clock. Only your grip.';$('card').style.opacity=1;$('cap').textContent='';snap();score(i);dropStills()}
 function endIntro(skip){if(mode!=='intro')return;dropStills();const{i}=IN;hushScore(skip?.25:1.6);IN=null;mode='over';size();if(TN){load(i);lit=1;handoff();return}start(i,full,total);lit=skip?.6:.15}
 function introStep(dt){const q=IN;q.t+=dt;time+=dt;const end=L.end.x||0;
@@ -1425,23 +1462,26 @@ function music(){if(!ac||mode!=='play'){nt=0;return}const d=60/(116+si*10)/2;if(
 // and paste the project URL and the PUBLISHABLE (anon) key. Never put a secret key here.
 const ONLINE={url:'https://hoijwyysjistsobntzwy.supabase.co',key:'sb_publishable_cAnoaaW5yWapEuatzVp8xA_fluSvJcr'};
 // Stages that change get a new board id, so times from different courses never mix.
-const BID=[21,20,12,13,18],KEY2='lantern-run-scores-6';
+const BID=[23,20,12,22,18],KEY2='lantern-run-scores-7';
 const BOARDS=['Full run',...STAGES.map(s=>s.name)],TOP=10; // board 0 is the full run, 1 to 4 are the stages
 let tables=[[],[],[],[],[]],pend=[],mine=null,tab=0,ask1=0;
 let old=[[],[],[],[],[]],past=false;
-try{const rd=k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&tables.map((_,i)=>Array.isArray(v[i])?v[i]:[])},v1=rd('lantern-run-scores'),v2=rd('lantern-run-scores-2'),v3=rd('lantern-run-scores-3'),v4=rd('lantern-run-scores-4'),v5=rd('lantern-run-scores-5'),v6=rd(KEY2);
+try{const rd=k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&tables.map((_,i)=>Array.isArray(v[i])?v[i]:[])},v1=rd('lantern-run-scores'),v2=rd('lantern-run-scores-2'),v3=rd('lantern-run-scores-3'),v4=rd('lantern-run-scores-4'),v5=rd('lantern-run-scores-5'),v6=rd('lantern-run-scores-6'),v7=rd(KEY2);
  // version 2 rebuilt stages 1 to 3, version 3 rebuilt the lighthouse; both changed the full run.
  // version 4 rebuilt the wheels in stage 1, which changed the full run again
  old=tables.map((_,i)=>i%4?v1?.[i]||[]:v2?.[i].length?v2[i]:v1?.[i]||[]);const t3=v3||tables.map((_,i)=>i%4?v2?.[i]||[]:[]);for(const i of[0,1])if(t3[i].length)old[i]=t3[i];const t4=v4||t3.map((t,i)=>i<2?[]:t);
  // version 5 made the lighthouse taller
  for(const i of[0,4])if(t4[i].length)old[i]=t4[i];const t5=v5||t4.map((t,i)=>i%4?t:[]);
  // version 6 added the cargo push to stage 1
- for(const i of[0,1])if(t5[i].length)old[i]=t5[i];tables=v6||t5.map((t,i)=>i<2?[]:t)}catch(e){}
+ for(const i of[0,1])if(t5[i].length)old[i]=t5[i];const t6=v6||t5.map((t,i)=>i<2?[]:t);
+ // version 7 added the tram rail, wheel and trolley to stage 3
+ for(const i of[0,3])if(t6[i].length)old[i]=t6[i];tables=v7||t6.map((t,i)=>i%3?t:[])}catch(e){}
 if(!(store.course>=2)){store.earlier={best:[...store.best],full:store.full};store.best[0]=store.best[1]=store.best[2]=0}
 if(!(store.course>=3))store.best[3]=0;
 if(!(store.course>=4))store.best[0]=0;
 if(!(store.course>=5))store.best[3]=0;
-if(store.course!==6){store.best[0]=0;store.full=0;store.course=6;save()}
+if(!(store.course>=6))store.best[0]=0;
+if(store.course!==7){store.best[2]=0;store.full=0;store.course=7;save()}
 const rank=a=>a.sort((x,y)=>x.time-y.time||x.falls-y.falls).slice(0,TOP);
 const online=()=>ONLINE.url&&ONLINE.key;
 async function api(q,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
@@ -1563,8 +1603,8 @@ function leave(){const R=ROOM;if(!R)return;ROOM=null;clearTimeout(R.retry);clear
 function netFail(msg){leave();openNet();$('ns').textContent=msg}
 /* running a turn: record and send */
 function runTurn(){if(!myTurn())return enter();start(TN.round,false);ROOM.rec={n:0,c:0,key:turnKey()};badge()}
-const BITS=['l','r','d','j','tj','tl','tr'],PN=['x','y','vx','vy','face','grip','cool','buf','coy','ko','ph','t','land','kick','last','side','d','vd','dep','sw','so','v','gasp','miss','leap','o','mx','my','tx','a','phi','sa','aim','sk','slip','pull','mv','nq','wx','wy','pa','pb','bad','push'],
- PS=['wall','ground','air','hang','swing','mast','hull','mantle','cling','rope','swim','spin','sway','slide','gone','stride'],KINDS=['ropes','holds','masts','spins'],DYN={plats:['x','y','s'],ropes:['th','om'],holds:['br'],masts:['m','r','pr'],gates:['o','lock'],spins:['a'],wheels:['a'],sleds:['x','o','sv']};
+const BITS=['l','r','d','j','tj','tl','tr'],PN=['x','y','vx','vy','face','grip','cool','buf','coy','ko','ph','t','land','kick','last','side','d','vd','dep','sw','so','v','gasp','miss','leap','o','mx','my','tx','a','phi','sa','aim','sk','slip','pull','mv','nq','wx','wy','pa','pb','bad','push','bar'],
+ PS=['wall','ground','air','hang','swing','mast','hull','mantle','cling','rope','swim','spin','sway','slide','gone','stride','glide','roll'],KINDS=['ropes','holds','masts','spins'],DYN={plats:['x','y','s'],ropes:['th','om'],holds:['br','mx','ri'],masts:['m','r','pr'],gates:['o','lock'],spins:['a'],wheels:['a'],sleds:['x','o','sv']};
 const r3=v=>Math.round((+v||0)*1000)/1000;
 const refOf=h=>{if(!h)return 0;if(h===L.climb)return[4,0];const k=KINDS.findIndex(k=>L[k].includes(h));return k<0?0:[k,L[KINDS[k]].indexOf(h)]};
 const refTo=r=>!Array.isArray(r)?null:r[0]===4?L.climb||null:L[KINDS[r[0]]]?.[r[1]]||null;
@@ -1580,7 +1620,7 @@ function watchStart(key){hushScore();mode='over';IN=null;$('stand').hidden=$('ne
 function applyFrame(k,first){const f=v=>Number.isFinite(v)?v:0;if(k.w&&mode!=='won'){mode='won';done=f(k.dn);L.lit=1;celebrate()}else if(!k.w&&mode!=='won')mode='play';
  T=f(k.T);time=f(k.t);falls=cl(f(k.f),0,999);respawn=cl(f(k.rs),0,1);ready=cl(f(k.cd),0,BEAT*3);prog=f(k.pg);sadI=cl(Math.floor(f(k.sd?.[0])),0,SADS.length-1);{const q=f(k.sd?.[1]??-1);if(q<0)sad=null;else if(!sad||sad.i!==sadI||Math.abs(sad.t-q)>.3)sadStart(cl(q,.001,SADLEN))}const ox=P.x,oy=P.y;PN.forEach((n,i)=>P[n]=f(k.p?.[i]));P.st=PS[k.st]||'ground';
  Object.entries(DYN).forEach(([n,a],i)=>L[n].forEach((o,j)=>{const v=k.l?.[i]?.[j];if(Array.isArray(v))a.forEach((q,z)=>o[q]=f(v[z]))}));
- P.on=L.plats[k.on]||null;L.cp=L.plats[k.cp]||L.plats[0];P.h=refTo(k.h);P.lastH=refTo(k.lh);if(P.st==='ground'&&!P.on)P.st='air';if(P.st==='stride'){P.pa=cl(P.pa|0,0,10);P.pb=cl(P.pb|0,0,10);if(!L.steps||Math.abs(P.pa-P.pb)!==1)P.st='air'}if(['hang','swing','mast','rope','spin','sway','wall'].includes(P.st)&&!P.h)P.st='air';
+ P.on=L.plats[k.on]||null;L.cp=L.plats[k.cp]||L.plats[0];P.h=refTo(k.h);P.lastH=refTo(k.lh);if(P.st==='ground'&&!P.on)P.st='air';if(P.st==='stride'){P.pa=cl(P.pa|0,0,10);P.pb=cl(P.pb|0,0,10);if(!L.steps||Math.abs(P.pa-P.pb)!==1)P.st='air'}if(['hang','swing','mast','rope','spin','sway','wall','glide','roll'].includes(P.st)&&!P.h)P.st='air';
  if(first||Math.hypot(P.x-ox,P.y-oy)>160){scarf=[...Array(10)].map((_,i)=>({x:P.x-(P.face||1)*(7+i*1.6),y:P.y-68+i*5,px:P.x-(P.face||1)*(7+i*1.6),py:P.y-68+i*5}));snap()}}
 function replay(d){const w=ROOM.watch;if(!w.cur){if(!w.q.length){settle();if(ROOM?.watch!==w)return;if(mode==='play'){acc=0;w.wait=Math.max(w.wait,.3);return}}else if(w.wait>0){w.wait-=d;acc=0;return}}
  if(w.q.length>6){w.q.splice(0,w.q.length-2);w.cur=null}acc+=d*(w.q.length>2?1.2:1);
@@ -1733,7 +1773,7 @@ function hud(){const c=$('count'),tx=mode!=='play'?'':ready>0?String(Math.ceil(r
 let last=0,acc=0;
 function frame(t){const raw=(t-last)/1000||0,d=Math.min(.05,raw);last=t;if(ROOM?.watch)replay(Math.min(1.5,raw));else if(!self.lanternTest){acc+=d;while(acc>=1/120){step(1/120);acc-=1/120}}
  if((mode==='play'||mode==='menu')&&!document.hidden&&raw<.3&&!self.lanternTest)watchSpeed(raw);
- let held=null;if(mode!=='pause'){if(mode==='intro'){if(IN.part<1&&IN.t>DIVE&&!self.lanternTest)IN.z=diveZ(IN.t+acc);if(IN.want)takeStill();view();if(IN.part===1&&IN.px!==undefined&&!calm&&!self.lanternTest){const u=acc*120;held=[IN.x,IN.y];IN.x=mix(IN.px,IN.x,u);IN.y=mix(IN.py,IN.y,u)}}if(mode==='intro'&&IN.part===1&&raw<.3){IN.slow=(IN.slow||0)*.9+raw*.1;IN.fr=(IN.fr||0)+1;if(IN.fr>14&&IN.slow>.0195&&coarse>.6){coarse*=.8;IN.fr=0;IN.slow=0;size();view()}}
+ let held=null;if(mode!=='pause'){if(mode==='intro'){if(IN.part<1&&IN.t>DIVE&&!self.lanternTest)IN.z=diveZ(IN.t+acc);if(IN.want)takeStill();view();if(IN.part===1&&IN.px!==undefined&&!calm&&!self.lanternTest){const u=acc*120;held=[IN.x,IN.y];IN.x=mix(IN.px,IN.x,u);IN.y=mix(IN.py,IN.y,u)}}if(mode==='intro'&&IN.part===1&&raw<.3){IN.slow=(IN.slow||0)*.9+raw*.1;IN.fr=(IN.fr||0)+1;if(IN.fr>14&&IN.slow>.0195&&coarse>.5){coarse=Math.max(.5,coarse*.8);store.pan=coarse;save();IN.fr=0;IN.slow=0;size();view()}}
  const q=goal(),e=mode==='intro'?1:1-Math.exp(-d*6);cam.x+=(q.x-cam.x)*e;cam.y+=(q.y-cam.y)*e}
  if(!broadcast(d)){if(mode!=='intro'||IN.t<OV)film(d);draw()}if(held&&IN)[IN.x,IN.y]=held;if(mode!=='menu')hud();music();requestAnimationFrame(frame)}
 self.lanternRun={lists:{HATS,TOPS,BOTS},wear:l=>look=cleanLook(l),face:(c,l,a,y)=>portrait(c,l,a==='win',.62,y||0,0,a==='win'?'':a||''),get s(){return{IN,sad,shot,filmMs,get hq(){return hq},get lvl(){return lvl},get dpr(){return dpr},ROOM,TN,P,L,I,si,mode,time,falls,respawn}},step,start,dn,look:h=>{if(h!=null)look=cleanLook({s:h%6,h:h%7,c:h%7,t:h%8,p:0,f:h%8,v:0})}};
