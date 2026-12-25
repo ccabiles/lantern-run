@@ -292,7 +292,7 @@ const dock=(x,w,y=500,o={})=>({k:'dock',x,w,y,cp:1,...o});
 const STEP0=4046,STEP=124,WHEELS=[[1.25,0,5,2,3,2],[1.35,1.3,2,4,2,3],[1.45,2.6,3,2,5,2,2],[1.4,.7,2,5,3,2],[-1.35,1.9,4,2,3,2],[-1.5,3.1,2,3,2,5,2],[-1.4,.4,5,2,2,3],[1.45,2.2,3,2,5,2],[1.55,1.1,2,2,5,2,3],[1.6,2.9,5,3,2,2]];
 // The lighthouse wall, bottom row first: o is a hold, x is a cracked one. FL2 and FL3 are the landings above it.
 const GRIPS=['.o.','o.o','.x.','..o','..x','.o.','x..','...','o..','.o.','..o','...','..o','.x.','o..','o.o','.o.','x.x','x.o','..o','.x.','o..','.o.','.o.','..o','..x','.o.','x..','o..','.o.'],
- FL2=-880-GRIPS.length*55+30,FL3=FL2-720,ROPE=1270,TOPY=FL3-ROPE-80;
+ FL2=-880-GRIPS.length*55+30,FL3=FL2-720,ROPE=1230,TOPY=FL3-ROPE-80;
 const STAGES=[
 {name:'The Quay',blurb:'Sprint and leap',limit:100,path:[1,1435,2290,2985,3950],rock:['#d9c79a','#a99a78','#74705f'],sea:['#3fb0b0','#176a78'],
  build:()=>({plats:[dock(0,420),...[0,1,2,3,4].map(i=>({k:'buoy',x:478+i*170,w:92,y:i%2?474:504})),dock(1310,250),
@@ -324,7 +324,7 @@ const STAGES=[
   holds:GRIPS.flatMap((q,r)=>[...q].flatMap((v,c)=>v==='.'?[]:[{k:'grip',x:330+c*80,y:-880-r*55,c,r,crumble:v==='x'?1:0,top:r===GRIPS.length-1}])),
   masts:[{x:410,y:FL2-150,n:12,gap:50,up:1}],chim:{l:300,r:520,top:-700,slick:[[1,60,200],[-1,-190,-50],[1,-470,-330]]},
   climb:{x:410,y0:FL3-100,y1:TOPY+40},end:{y:TOPY+80},
-  zones:[[0,'Twin walls','Press Jump to spring to a wall. Each time you touch one, press Jump again to bounce higher. Blue tiles are slippery.'],[1,'Hand holds','Tap left or right to reach up and across. Tap jump to reach straight up. Cracked holds break.'],[2,'Signal ladder','Hop the bar up the rungs. Tap jump when the marker is in the gold.'],[3,'The last rope','Tap left and right in turn, each time the ring closes. The beat gets faster at each band. Hold Down (or Drop) to lock your feet and rest.']]})}
+  zones:[[0,'Twin walls','Press Jump to spring to a wall. Each time you touch one, press Jump again to bounce higher. Blue tiles are slippery.'],[1,'Hand holds','Tap left or right to reach up and across. Tap jump to reach straight up. Cracked holds break.'],[2,'Signal ladder','Hop the bar up the rungs. Tap jump when the marker is in the gold, which shrinks with every rung. A miss drops you one.'],[3,'The last rope','Tap left and right in turn, each time the ring closes. The beat gets faster at each band. Hold Down (or Drop) to lock your feet and rest.']]})}
 ];
 /* ---------- state ---------- */
 let store={best:[],full:0,strict:false,mute:false};
@@ -498,7 +498,7 @@ function air(dt,dir){
  const hx=P.x,hy=P.y-REACH+4,free=h=>!(P.cool&&(P.lastH===h||!P.lastH||h.k==='rim'&&P.lastH.k==='rim'))&&!(h.k==='glide'&&h.ri);
  for(const r of L.ropes)if(free(r)&&Math.abs(hx-r.hx)<52&&hy>r.hy-165&&hy<r.hy+36){r.om+=P.vx/r.len*.35;return grab('swing',r)}
  for(const m of L.spins)if(free(m)&&!P.miss&&Math.abs(P.x-m.x)<28&&P.y>300&&P.y<565){P.sa=P.vx>=0?Math.PI:0;return grab('spin',m)}
- for(const m of L.masts)if(free(m)&&Math.abs(hx-m.x)<26&&hy<m.y+40&&hy>m.y-170){m.r=0;m.m=0;m.pr=0;return grab('mast',m)}
+ for(const m of L.masts)if(free(m)&&Math.abs(hx-m.x)<26&&hy<m.y+40&&hy>m.y-170){m.r=0;m.m=0;m.pr=0;if(m.up)P.grip=Math.max(P.grip,70);return grab('mast',m)}
  for(const h of L.holds)if(free(h)&&h.br<1.3&&hx>h.hx-(h.w?14:36)&&hx<h.hx+h.w+(h.w?14:36)&&Math.abs(hy-h.hy)<(h.w?30:50)&&P.vy>-420){P.o=cl(hx-h.hx,0,h.w);if(h.k==='glide'){P.face=1;P.o=h.w/2;P.v=50;P.sw=-.15;P.so=0;return grab('glide',h)}if(h.k==='roll'){P.face=1;P.o=h.w/2;P.v=0;P.sw=-.12;P.so=.6;return grab('roll',h)}if(h.k==='drift'||h.k==='rim'){if(h.k==='rim'){P.grip-=6;P.kick=0}P.face=1;P.sw=-.12;P.so=P.vx*.004;return grab('sway',h)}if(h.k==='grip'){P.mv=1;P.mx=P.x;P.my=P.y;P.nq=0;return grab('wall',h)}return grab('hang',h)}
  if(L.climb&&P.y<=L.climb.y0+110&&I.j&&P.vy>-650){P.x=L.climb.x;P.last=P.slip=P.pull=P.hc=P.hk=P.ht=0;P.hv=.35;P.nq=-1;grab('rope',L.climb)}}
 function mantle0(p){P.on=p;P.mx=P.x;P.my=P.y;P.h=null;P.vx=P.vy=0;P.tx=P.x<p.x+p.w/2?Math.max(P.x,p.x+16):P.x;setSt('mantle');sfx('grab')}
@@ -549,12 +549,13 @@ function swing(dt,dir){const r=P.h;P.grip-=4*dt;r.om+=dir*1.5*dt;r.om*=1-.12*dt;
  P.x=r.hx;P.y=r.hy+REACH;if(I.d)return letGo(0,0);
  if(P.buf){const v=r.om*r.len;letGo(v*Math.cos(r.th)*.95+dir*110,-Math.abs(v*Math.sin(r.th))*.6-430);sfx('jump')}}
 // where the gold sits on the timing bar: fixed on the signal ladder, wandering and shrinking up the mast
-const spot=m=>m.up?[.5,.36]:[.5+.17*Math.sin(m.r*2.4+1),mix(.36,.27,m.r/(m.n-1))];
+// where the gold is and how wide. The signal ladder's shrinks with every rung, to well under half its first width.
+const spot=m=>m.up?[.5,mix(.36,.16,cl(m.r/(m.n-2),0,1))]:[.5+.17*Math.sin(m.r*2.4+1),mix(.36,.27,m.r/(m.n-1))];
 function mast(dt,dir){const m=P.h,[at,wd]=spot(m);P.grip-=(m.up?3:2)*dt;m.pr=Math.min(1,(m.pr??1)+dt*7);m.m=(m.m+dt*(m.up?1.3:1.05+.25*m.r/(m.n-1)))%2;P.x=m.x;
  const y=m.y-m.r*m.gap;P.y=mix(P.y,y+REACH,Math.min(1,dt*16));m.sp=m.m>1?2-m.m:m.m;
  if(I.d)return letGo(0,0);
  if(P.buf&&m.pr>=1){P.buf=0;if(m.r>=m.n-1){m.up?letGo(0,-800):letGo(dir<0?-200:330,-560);sfx('jump');return}
-  if(Math.abs(m.sp-at)<wd/2){m.r++;if(!m.up)P.grip-=2.8;m.m=0;m.pr=0;sfx('clank');puff(m.x,y,5,'#ffc64a',90)}else{P.grip-=m.up?7:4;if(m.r)m.r--;m.m=0;m.pr=0;sfx('fail');shake=4}}}
+  if(Math.abs(m.sp-at)<wd/2){m.r++;if(!m.up)P.grip-=2.8;m.m=0;m.pr=0;sfx('clank');puff(m.x,y,5,'#ffc64a',90)}else{P.grip-=m.up?5:4;if(m.r)m.r--;m.m=0;m.pr=0;sfx('fail');shake=4}}}
 function hull(dt,dir){const H=L.hull,s=H.W*Math.cos(P.a),c=H.H*Math.sin(P.a),n=Math.hypot(s,c),sn=c/n,cs=s/n;
  P.v+=(dir*(260+720*cl(P.v/RUN,0,1))*drive()-1480*sn)*dt;P.v=cl(P.v,-460,430);P.a+=P.v/n*dt;P.ph+=P.v*dt*.021;P.phi=Math.atan2(c,s);
  if(P.a>1.42){P.a=1.42;P.v=Math.min(P.v,0)}
@@ -1235,7 +1236,7 @@ function ropeCue(){if(P.st!=='rope'||mode!=='play')return;const c=pr(P.x,P.y),f=
  const low=P.grip<22,w=130*f,x=c[0]-w/2,b=c[1]+34*f;box(x-4*f,b-4*f,w+8*f,20*f,10*f,'#12343b');box(x,b,w,12*f,6*f,'#2b6a70');if(P.grip>3)box(x,b,Math.max(12*f,w*P.grip/100),12*f,6*f,low?'#ff6a43':'#ffc64a');
  const dn=$('bJ').offsetParent?'Drop':RACE&&!RACE.cpu&&!RACE.k?'S':'Down';
  callout(c[0],c[1]-150*Math.max(1,f*.95),lk?'Feet locked. Resting...':z&&P.grip<30?'Lost your grip!':P.ht>0&&P.hk?['','Good!','Perfect!','Off the beat!'][P.hk]+(P.hk<3&&P.hc>1?` x${P.hc}`:''):low?`Hold ${dn} to rest`:P.last?'Tap as the ring closes':'Tap left as the ring closes',z||low&&!lk)}
-function ui(){tag();wallCue();tramCue();breath();energyCue();gripCue();ropeCue();const m=P.h;if(P.st==='mast'&&mode==='play'){const c=pr(m.x,P.y-REACH),x=c[0]+58,y=c[1]-14,[at,wd]=spot(m);box(x,y,150,28,8,'#12343b');box(x+6+138*(at-wd/2),y+6,138*wd,16,4,'#ffc64a');box(x+3+138*(m.sp||0),y+2,7,24,3,'#fff')}
+function ui(){tag();wallCue();tramCue();breath();energyCue();gripCue();ropeCue();const m=P.h;if(P.st==='mast'&&mode==='play'){const c=pr(m.x,P.y-REACH),x=c[0]+58,y=c[1]-14,[at,wd]=spot(m);box(x,y,150,28,8,'#12343b');box(x+6+138*(at-wd/2),y+6,138*wd,16,4,m.up?wd>.27?'#ffc64a':wd>.2?'#ffa24a':'#ff6a43':'#ffc64a');box(x+3+138*(m.sp||0),y+2,7,24,3,'#fff')}
  if(P.lift&&P.st==='ground'){const c=pr(P.x,P.y),q=P.lift.o;box(c[0]-62,c[1]-120,16,96,5,'#12343b');box(c[0]-59,c[1]-27-90*q,10,90*q,4,'#ffc64a')}}
 function draw(tv){if(!tv)view();if(!tv&&stillsReady()&&IN.t>=DIVE){drawStills();const k=dpr*sc;g.setTransform(k,0,0,k,0,0);lightsOver();return}
  faces=[];const S=STAGES[si],k=tv?sc:dpr*sc,K=tv?.flip?-k:k,OX=tv?.flip?384:0;g.setTransform(k,0,0,k,0,0);g.lineCap='butt';g.lineJoin='round';sea(S);
