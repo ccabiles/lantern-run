@@ -399,7 +399,7 @@ P.vx+=cl(dir*RUN-P.vx,-(dir?2100:2800)*dt,(dir?2100:2800)*dt);
  P.x+=(P.vx+(p.belt||0))*dt+p.dx;P.y=p.y;P.ph+=(P.vx-(p.belt||0)*.6)*dt*.021;
  if(P.x<20){P.x=20;P.vx=0}
  let near=null;
- for(const q of L.gates){const closed=q.o<.8;if(closed&&P.x>q.x-26&&P.x<q.x+8){P.x=q.x-26;P.vx=Math.min(0,P.vx)}if(P.x>q.x-60&&P.x<q.x&&q.lock<=0)near=q}
+ for(const q of L.gates){if(q.o<.8&&Math.abs(P.x-q.x)<26){const k=P.x<q.x+8?-1:1;P.x=q.x+26*k;if(P.vx*k<0)P.vx=0}if(P.x>q.x-60&&P.x<q.x&&q.lock<=0)near=q;if(P.x>q.x-90&&P.x<q.x+45)P.buf=0}
  P.lift=near;
  if(near){if(I.tj){near.o+=near.up;sfx('step');if(near.o>=1){near.o=1;near.lock=1.3;sfx('grab')}}P.buf=0}
  hammerHit();blocks();if(P.st!=='ground')return;
@@ -415,7 +415,11 @@ function blocks(){for(const w of L.wheels)if(!(w.open&&P.y>440)&&Math.abs(P.x-w.
  for(const o of L.crates){const x=crateX(o);if(Math.abs(P.x-x)<36&&P.y>462){P.x=x+(P.x<x?-36:36);P.vx=Math.min(P.vx,0)}}}
 function slide(dt,dir){const q=L.slide;P.v=Math.min(650,P.v+(560+dir*110)*dt);P.x+=P.v*dt;P.y=slideY(P.x);if(Math.random()<.3)puff(P.x-10,P.y,1,'#dff6ef',80);
  const off=P.x>=q.x1;if(P.buf||off){if(P.buf)jump(-600);else{setSt('air');P.vy=-40;P.coy=.08}P.vx=P.v;P.kick=1}}
-function hammerHit(){for(const m of L.hammers){const b=m.floor-m.h;if(Math.abs(P.x-m.x)<46&&b>P.y-80&&P.y>m.floor-120){
+// a raised gate or hammer is a ceiling for anyone under it and a wall for anyone beside it, however high they jump
+const TALL=96;
+function gateHit(){const y=L.plats[L.plats.length-1].y;for(const q of L.gates){const d=P.x-q.x,b=y-q.o*135;if(Math.abs(d)>=26||P.y-TALL>=b)continue;if(q.o>=.8&&Math.abs(d)<20){P.y=b+TALL;P.vy=Math.max(0,P.vy);continue}const k=d<8?-1:1;P.x=q.x+26*k;if(P.vx*k<0)P.vx=0}}
+function hammerHit(){for(const m of L.hammers){const b=m.floor-m.h;if(Math.abs(P.x-m.x)<46&&b>P.y-80){
+ if(!m.slam&&P.st==='air'&&m.h>=80&&Math.abs(P.x-m.x)<40){P.y=b+80;P.vy=Math.max(0,P.vy);continue}
  if(m.slam){P.ko=1;setSt('air');P.on=null;P.vx=-240;P.vy=-420;shake=12;sfx('thud');return}
  P.x=P.x<m.x?m.x-46:m.x+46;P.vx=0}}}
 function air(dt,dir){
@@ -425,7 +429,7 @@ function air(dt,dir){
  if(P.vy>=0)P.leap=0;
  const oy=P.y;P.vy=Math.min(P.vy+G*dt,1100);P.x+=P.vx*dt;P.y+=P.vy*dt;P.d+=P.vd*dt;if(!P.miss&&Math.abs(P.d)<3)P.d=P.vd=0;if(P.x<20)P.x=20;
  if(P.ko)return;hammerHit();if(P.ko)return;blocks();const Q=L.slide;if(Q&&P.vy>=0&&P.x>Q.x0&&P.x<Q.x1&&P.y>=slideY(P.x)){P.v=Math.max(180,P.vx);P.kick=0;setSt('slide');return}
- for(const q of L.gates)if(q.o<.8&&P.x>q.x-26&&P.x<q.x+8){P.x=q.x-26;P.vx=0}
+ gateHit();
  const c=L.chim;if(c){const lo=c.l+15,hi=c.r-15;if(P.x<=lo||P.x>=hi){const s=P.x<=lo?-1:1;P.x=s<0?lo:hi;if(P.y>c.top+10&&P.y<490&&(P.vx*s>0||dir===s)){P.side=s;P.face=-s;P.vx=0;P.vy=Math.max(0,P.vy*.2);P.kick=0;setSt('cling');sfx('step');return}P.vx=0}}
  if(P.vy>=0&&Math.abs(P.d)<60)for(const p of L.plats)if(P.x>p.x-10&&P.x<p.x+p.w+10&&oy<=p.y+8&&P.y>=p.y&&p.y<WATER-26){P.y=p.y;P.vy=0;P.on=p;P.kick=0;P.land=.14;setSt('ground');puff(P.x,P.y,4,'#fff3dc',70);sfx('step');return}
  const po=L.pool;if(po&&P.vy>=0&&P.y>=po.y&&P.x>po.x0&&P.x<po.x1){P.v=Math.max(0,P.vx*.4);P.last=0;P.dep=.4;P.face=1;setSt('swim');puff(P.x,po.y,20,'#dff6ef',210);sfx('splash');return}
@@ -1060,8 +1064,8 @@ function draw(tv){if(!tv)view();if(!tv&&stillsReady()&&IN.t>=DIVE){drawStills();
  const pk=s=>{const q=sg(s);return q.b?q.X+q.Z-(s-q.x0):q.X+q.Z+s-q.x0},fx=mode==='intro'?IN.x:P.x,me=pk(fx),back=[],fore=[];
  for(const o of scene)if(see(wp(o.X,o.Z,WATER),160)){const far=si!==3&&beyond(o);(far||o.X+o.Z<me?back:fore).push({k:o.X+o.Z-(far?2e9:0),f:()=>sceneItem(o,S)})}
  if(si!==3)for(const s of segs)back.push({k:-1e9+s.x0,f:()=>crowd(s,S)});else{back.push({k:-740,f:tower});back.push({k:-420,f:()=>chimWall(1)});back.push({k:-415,f:panel});fore.push({k:-1e9,f:()=>chimWall(-1)});fore.push({k:300,f:raft})}
- const all=items(),base=[...L.plats.map(p=>[p.x,p.x+p.w]),...(L.hull?[[L.hull.x0,L.hull.x0+660]]:[]),...(L.pool?[[L.pool.x0,L.pool.x1]]:[])],key=(a,b)=>pk((a+b)/2);
- for(const o of all){const a=pr(o.x0,300),b=pr(o.x1,300);if(b[0]<cam.x-260||a[0]>cam.x+VW+260)continue;const front=o.fr!==undefined?o.fr:fx<o.x0?!sg(o.x0).b:fx>o.x1?sg(o.x1).b:0;let z=key(o.x0,o.x1);if(!base.some(b=>b[0]===o.x0&&b[1]===o.x1))for(const b of base)if(o.x0>=b[0]&&o.x1<=b[1])z=Math.max(z,key(...b)+1+z*1e-4);(front?fore:back).push({k:o.z??z,f:o.f})}
+ const all=items(),base=[...L.plats.map(p=>[p.x,p.x+p.w]),...(L.hull?[[L.hull.x0,L.hull.x0+660]]:[]),...(L.pool?[[L.pool.x0,L.pool.x1]]:[])],hosts=base.filter(b=>b[1]-b[0]>150),key=(a,b)=>pk((a+b)/2);
+ for(const o of all){const a=pr(o.x0,300),b=pr(o.x1,300);if(b[0]<cam.x-260||a[0]>cam.x+VW+260)continue;const host=si!==3&&hosts.find(b=>(b[0]!==o.x0||b[1]!==o.x1)&&o.x0>=b[0]&&o.x1<=b[1]),side=(x0,x1)=>fx<x0?!sg(x0).b:fx>x1?sg(x1).b:0,front=o.fr!==undefined?o.fr:host&&(fx<host[0]||fx>host[1])?side(...host):side(o.x0,o.x1);let z=key(o.x0,o.x1);if(!base.some(b=>b[0]===o.x0&&b[1]===o.x1))for(const b of base)if(o.x0>=b[0]&&o.x1<=b[1])z=Math.max(z,key(...b)+1+z*1e-4);(front?fore:back).push({k:o.z??z,f:o.f})}
  const run=a=>a.sort((x,y)=>x.k-y.k).forEach(o=>{g.lineCap='butt';o.f()});run(back);
  if(si===3){const y=P.y;if(y<FL2-100||mode==='won'||mode==='intro'){const a=pr(410,L.climb.y0+90),b=pr(410,TOPY+10);{rline(a,b);for(let v=L.climb.y0;v>TOPY+20;v-=24){const c=pr(410,v);if(c[1]>cam.y-20&&c[1]<cam.y+VH+20)line([[c[0]-4,c[1]],[c[0]+4,c[1]-8]],'#7b5636',2)}}}}
  if(sh&&sh.p)sh.f();if(!tv&&P.st!=='gone'){const c=pr(P.x,P.y-50,P.d||0);sprite(c[0],c[1],runner,RP,sh&&sh.p&&sh.cast)}else runner();run(fore);
