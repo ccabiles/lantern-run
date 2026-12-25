@@ -286,12 +286,12 @@ const STEP0=4046,STEP=124,WHEELS=[[1.25,0,5,2,3,2],[1.35,1.3,2,4,2,3],[1.45,2.6,
 const GRIPS=['.o.','o.o','.x.','..o','..x','.o.','x..','...','o..','.o.','..o','...','..o','.x.','o..','o.o','.o.','x.x','x.o','..o','.x.','o..','.o.','.o.','..o','..x','.o.','x..','o..','.o.'],
  FL2=-880-GRIPS.length*55+30,FL3=FL2-720,ROPE=1700,TOPY=FL3-ROPE-80;
 const STAGES=[
-{name:'The Quay',blurb:'Sprint and leap',limit:115,path:[1,1435,2290,2985,3950],rock:['#d9c79a','#a99a78','#74705f'],sea:['#3fb0b0','#176a78'],
+{name:'The Quay',blurb:'Sprint and leap',limit:100,path:[1,1435,2290,2985,3950],rock:['#d9c79a','#a99a78','#74705f'],sea:['#3fb0b0','#176a78'],
  build:()=>({plats:[dock(0,420),...[0,1,2,3,4].map(i=>({k:'buoy',x:478+i*170,w:92,y:i%2?474:504})),dock(1310,250),
   ...[0,1,2].map(i=>({k:'barrel',x:1615+i*190,w:112,y:500,belt:-130})),dock(2150,280),dock(2850,270),
   {k:'barge',x:3180,w:170,y:510,mv:190,per:4.2},dock(3640,420),...[1,2,3,4,5,6,7,8,9].map(i=>({k:'pole',x:STEP0+i*STEP-23,w:46,y:500})),dock(5272,1240),dock(6732,420,100,{cp:0})],
   ropes:[{ax:2635,ay:100,len:310,th:.6,om:0}],wheels:WHEELS.map(([w,a,...gaps],i)=>({x:STEP0+STEP*(i+.5),w,a,back:w<0,sp:gaps.map((_,j)=>gaps.slice(0,j).reduce((p,c)=>p+c,0)/gaps.reduce((p,c)=>p+c)*TAU)})),steps:[0,1,2,3,4,5,6,7,8,9,10].map(i=>STEP0+i*STEP),haul:{x0:5440,goal:6402},sleds:[5600,5830,6060].map((x,i)=>({x,o:0,sv:0,h:64+i*12})),hull:{x0:6512,W:220,H:300,y0:500,top:100},end:{x:6972},
-  zones:[[0,'Buoy hop','They sink under your weight. Keep moving.'],[1330,'Rolling barrels','They roll you backwards. Jump early.'],[2160,'Crane swing','Catch the rope, then jump off on the forward swing.'],[2860,'Ferry deck','Wait for the ferry, then ride it over.'],[3660,'Counter wheels','Step right to the next pole when a wide gap comes down. The middle three turn the other way.'],[5300,'Cargo push','Hold right to push. Each crate hits the next and the load gets heavier. Tap jump to shove.'],[6450,'Hull run','Your legs are tired. Stand still to catch your breath, then sprint up and jump near the top.']]})},
+  zones:[[0,'Buoy hop','They sink under your weight. Keep moving.'],[1330,'Rolling barrels','They roll you backwards. Jump early.'],[2160,'Crane swing','Catch the rope, then jump off on the forward swing.'],[2860,'Ferry deck','Wait for the ferry, then ride it over.'],[3660,'Counter wheels','Step right to the next pole when a wide gap comes down. The middle three turn the other way.'],[5300,'Cargo push','Hold right to lean in. Heave when the needle is on the gold. Let go to rest.'],[6450,'Hull run','Your legs are tired. Stand still to catch your breath, then sprint up and jump near the top.']]})},
 {name:'The Shipyard',blurb:'Timing, power, swimming',limit:130,path:[0,685,1555,2250,3125,4450],rock:['#c98a68','#93594c','#5b3340'],sea:['#d97a5a','#6d3148'],
  build:()=>({plats:[dock(0,380),dock(560,250,230),{k:'beam',x:870,w:650,y:430},{k:'dock',x:1520,w:70,y:430,cp:1},dock(2150,200),dock(3050,150,400),{k:'belt',x:3730,w:620,y:500,belt:-240},dock(4350,880)],
   masts:[{x:450,y:400,n:7,gap:50}],hammers:[{x:1010,floor:430,per:2.4,ph:0},{x:1200,floor:430,per:2.4,ph:.4},{x:1390,floor:430,per:2.1,ph:.1}],
@@ -324,7 +324,7 @@ try{Object.assign(store,JSON.parse(localStorage.getItem('lantern-run')||'{}'))}c
 const save=()=>{try{localStorage.setItem('lantern-run',JSON.stringify(store))}catch(e){}};
 let TN=null,prog=0,fullFalls=0,L,si=0,mode='menu',full=false,total=0,time=0,T=0,falls=0,zone=-1,tipT=0,shake=0,cam={x:0,y:0},parts=[],scarf=[],respawn=0,done=0;
 const I={l:0,r:0,d:0,j:0,tj:0,tl:0,tr:0},P={};
-function place(p){Object.assign(P,{x:p.k==='floor'?p.x+p.w/2:p.x+Math.min(110,p.w/2),y:p.y,vx:0,vy:0,st:'ground',on:p,h:null,face:1,grip:100,cool:0,buf:0,coy:0,ko:0,ph:0,t:0,land:0,kick:0,last:0,side:1,d:0,vd:0,dep:0,sw:0,so:0,v:0,gasp:0,miss:0,push:0,bar:0});L.cp=p;scarf=[...Array(10)].map((_,i)=>({x:P.x-(P.face||1)*(7+i*1.6),y:P.y-68+i*5,px:P.x-(P.face||1)*(7+i*1.6),py:P.y-68+i*5}))}
+function place(p){Object.assign(P,{x:p.k==='floor'?p.x+p.w/2:p.x+Math.min(110,p.w/2),y:p.y,vx:0,vy:0,st:'ground',on:p,h:null,face:1,grip:100,cool:0,buf:0,coy:0,ko:0,ph:0,t:0,land:0,kick:0,last:0,side:1,d:0,vd:0,dep:0,sw:0,so:0,v:0,gasp:0,miss:0,push:0,bar:0,hv:0,hk:0,ht:0,hc:0});L.cp=p;scarf=[...Array(10)].map((_,i)=>({x:P.x-(P.face||1)*(7+i*1.6),y:P.y-68+i*5,px:P.x-(P.face||1)*(7+i*1.6),py:P.y-68+i*5}))}
 function load(i){si=i;L=STAGES[i].build();for(const k of ['plats','ropes','holds','masts','hammers','gates','spins','wheels','crates','sleds','rails'])L[k]=L[k]||[];
  L.plats.forEach(p=>{p.y0=p.y;p.x0=p.x;p.dx=0;p.s=0});L.gates.forEach(q=>{q.o=0;q.lock=0});L.holds.forEach(h=>{h.w=h.w||0;h.hx=h.x;h.hy=h.y;h.br=0;h.mx=0;h.ri=0});L.masts.forEach(m=>m.m=0);setPath();
  time=0;falls=0;zone=-1;prog=0;parts=[];hush();respawn=0;sad=null;wipe=0;done=0;place(L.plats[0]);movers(0);snap()}
@@ -332,7 +332,7 @@ function load(i){si=i;L=STAGES[i].build();for(const k of ['plats','ropes','holds
 const G=2000,RUN=390;
 function setSt(s){P.st=s;P.t=0}
 function movers(dt){
- for(const q of L.sleds){if(q.o>0)q.o=Math.min(1,q.o+dt/.9);q.sv*=Math.max(0,1-dt*5)}
+ for(const q of L.sleds){if(q.o>0)q.o=Math.min(1,q.o+dt/.9);q.sv*=Math.max(0,1-dt*5)}if(L.haul)sledRoll(dt);
  for(const p of L.plats){p.dx=0;
   if(p.mv){const nx=p.x0+p.mv*(.5-.5*Math.cos(time/p.per*TAU));p.dx=nx-p.x;p.x=nx}
   if(p.k==='buoy'){p.s=cl(p.s+(P.on===p&&P.st==='ground'?105:-60)*dt,0,120);p.y=p.y0+p.s+Math.sin(T*2+p.x0)*3}}
@@ -379,7 +379,7 @@ function step(dt){
  const dir=I.r-I.l;if(dir&&!['cling','rope','swim','spin','sway','stride','glide','roll'].includes(P.st)&&!P.bar)P.face=dir;
  ({ground,air,stride,hang,swing,mast,hull,mantle,cling,rope,swim,spin,sway,slide,wall,glide,roll})[P.st]?.(dt,dir);
  if(P.st!=='air'&&P.st!=='spin'){P.d*=Math.max(0,1-10*dt);P.vd=P.miss=0}
- if(P.st==='ground'){P.grip=Math.min(100,P.grip+(P.on?.k==='pole'?6:tiring()?P.push?0:Math.abs(P.vx)<40?34:3:70)*dt);if(P.on&&P.on.cp)L.cp=P.on}
+ if(P.st==='ground'){P.grip=Math.min(100,P.grip+(P.on?.k==='pole'?6:tiring()?P.push?0:L.sleds[0].o<1?Math.abs(P.vx)<40?9:0:Math.abs(P.vx)<40?34:3:70)*dt);if(P.on&&P.on.cp)L.cp=P.on}
  if(P.grip<=0&&P.h&&P.st!=='rope'){sfx('fail');letGo(0,0);P.cool=9;P.lastH=null}
  if(P.y>WATER+10)fall();
  const zi=si===3?L.zy.findLastIndex(v=>P.y<v):L.zones.findLastIndex(z=>P.x>=z[0]);
@@ -421,12 +421,18 @@ const crateX=o=>{const b=L.plats.find(p=>p.k==='belt');return b.x+b.w-((time*240
 const tiring=()=>L.haul&&P.x>L.haul.x0,legs=()=>tiring()?.62+.38*Math.min(1,P.grip/60):1;
 const drive=()=>L.haul?-0.9+1.9*Math.min(1,P.grip/55):1;
 const train=()=>{let n=1;while(n<L.sleds.length&&L.sleds[n].x-L.sleds[n-1].x<76.5)n++;return n};
-function haul(dt,dir){const H=L.haul,q=L.sleds[0];if(!H||q.o>=1||P.x<H.x0||P.x>q.x+54)return;P.buf=0;if(P.x<q.x-54)return;P.x=q.x-54;if(q.o>0||dir<=0){P.vx=Math.min(P.vx,0);return}
- const n=train();if(I.tj&&P.grip>5){q.sv+=110;P.grip-=1.6;sfx('step');puff(P.x-8,P.y,4,'#ffe3ab')}
- const v=([205,140,92][n-1]+q.sv*(1.1-n*.2))*(P.grip>1?1:.45);P.push=n;P.vx=v;P.grip=Math.max(0,P.grip-[8,15,22][n-1]*dt);q.x+=v*dt;
- for(let i=1;i<L.sleds.length;i++){const a=L.sleds[i-1],b=L.sleds[i];if(b.x<a.x+76){if(train()>n){sfx('thud');shake=4;puff(b.x-38,P.y-30,9,'#ffe3ab');q.sv=0}b.x=a.x+76}}
- const e=L.sleds.at(-1);if(e.x>=H.goal){L.sleds.forEach((k,i)=>{k.x=H.goal-76*(L.sleds.length-1-i);k.o=.001});sfx('cheer');shake=4}
- P.x=q.x-54}
+// leaning in only braces the crates. A needle sweeps a gauge, and a heave in the gold sends them sliding.
+// Every crate added makes the gold narrower, the slide shorter and the heave dearer; golds in a row build rhythm.
+const HEAVE=[{t:.9,w:.36,go:62,cost:3.2},{t:.84,w:.31,go:52,cost:4.2},{t:.78,w:.27,go:42,cost:5.2}],GOLDAT=.7,needle=()=>{const u=P.hv%2;return u<1?u:2-u};
+function sledRoll(dt){const H=L.haul,q=L.sleds[0];if(q.o>0||q.sv<2)return;const n=train();q.x+=q.sv*dt;
+ for(let i=1;i<L.sleds.length;i++){const a=L.sleds[i-1],b=L.sleds[i];if(b.x<a.x+76){if(train()>n){sfx('thud');shake=4;puff(b.x-38,470,9,'#ffe3ab');q.sv*=.25}b.x=a.x+76}}
+ if(L.sleds.at(-1).x>=H.goal){L.sleds.forEach((k,i)=>{k.x=H.goal-76*(L.sleds.length-1-i);k.o=.001});P.ht=0;sfx('cheer');shake=4}}
+function haul(dt,dir){const H=L.haul,q=L.sleds[0];if(P.ht>0)P.ht-=dt;if(!H||q.o>=1||P.x<H.x0||P.x>q.x+54)return;P.buf=0;const e=q.x-54;if(P.x<e-(dir>0&&P.on?12:0)){P.hv=0;if(P.x<e-60)P.hc=0;return}
+ P.x=e;if(q.o>0||dir<=0){P.vx=Math.min(P.vx,0);P.hv=P.hc=0;return}
+ const n=train(),k=HEAVE[n-1];P.push=n;P.vx=q.sv;P.grip=Math.max(0,P.grip-1.5*dt);if(P.hk===3&&P.ht>0)return;P.hv+=dt/k.t;if(!I.tj)return;
+ const d=Math.abs(needle()-GOLDAT)/(k.w/2),tired=P.grip<5?.4:1;P.hv=0;
+ if(d>1){P.hk=3;P.ht=.6;P.hc=0;q.sv*=.3;P.grip=Math.max(0,P.grip-6);sfx('thud');puff(P.x-10,P.y,6,'#ffe3ab');return}
+ const best=d<.4;P.hk=best?2:1;P.ht=.5;q.sv+=5*k.go*(best?1.25:1)*(1+.12*P.hc)*tired;P.hc=Math.min(4,P.hc+1);P.grip=Math.max(0,P.grip-k.cost);sfx('grab');shake=2;puff(P.x-8,P.y,best?10:5,'#ffe3ab')}
 function haulWall(){const q=L.sleds[0];if(q&&q.o<1&&P.x>q.x-54&&P.x<L.sleds.at(-1).x){P.x=q.x-54;P.vx=Math.min(0,P.vx)}}
 function blocks(){for(const w of L.wheels)if(!(w.open&&P.y>440)&&Math.abs(P.x-w.x)<20&&P.y>270){const k=P.x<w.x?-1:1;P.x=w.x+20*k;if(P.vx*k<-60){sfx('thud');shake=4;puff(P.x,P.y-40,6,'#ffe3ab');P.vx=k*230}else if(P.vx*k<0)P.vx=0}
  for(const o of L.crates){const x=crateX(o);if(Math.abs(P.x-x)<36&&P.y>462){P.x=x+(P.x<x?-36:36);P.vx=Math.min(P.vx,0)}}}
@@ -1110,7 +1116,7 @@ function pose(){const f=P.face,s=P.st,q=Math.sin,w=P.ph;let hd,lean=0,crouch=0,A
  const sp=Math.abs(P.vx)/RUN;
  if(s==='ground'||s==='hull'){const v=s==='hull'?Math.min(1,Math.abs(P.v)/RUN+.3):sp;crouch=P.land*50;
   if(P.lift){A=[[26,-66-P.lift.o*30],[24,-60-P.lift.o*30]];lean=6}
-  else if(P.push){const k=Math.sin(P.ph*1.9);lean=25;crouch=11;A=[[36,-60],[34,-54]];lh=12;F=[[-10+k*17,-Math.max(0,Math.cos(P.ph*1.9))*8,-.3],[-10-k*17,-Math.max(0,-Math.cos(P.ph*1.9))*8,-.3]]}
+  else if(P.push){const k=Math.sin(P.ph*1.9);const go=P.ht>0?P.hk===3?-9:9:0;lean=25+go;crouch=11-go*.3;A=[[36,-60],[34,-54]];lh=12;F=[[-10+k*17,-Math.max(0,Math.cos(P.ph*1.9))*8,-.3],[-10-k*17,-Math.max(0,-Math.cos(P.ph*1.9))*8,-.3]]}
   else if(tiring()&&P.grip<55&&v<.08){const k=calm?0:q(T*7);lean=17+k*1.5;crouch=7+k;A=[[13,-29],[9,-28]];F=[[6,0],[-8,0]];hd=undefined}
   else if(v>.08||(P.on&&P.on.belt)){const k=Math.max(v,.5),U=o=>(((w+o)/TAU)%1+1)%1; // planted foot slides back, then folds up behind and reaches forward
    lean=14*k;F=[0,Math.PI].map(o=>{const u=U(o);if(u<.4){const v=u/.4;return[mix(27,-24,v)*k,0,v<.2?-.5*(1-v*5):0]}const v=(u-.4)/.6,e=v*v*(3-2*v);return[mix(-24,27,e)*k,-Math.sin(Math.PI*Math.pow(v,.75))*27*k,v<.55?1.1*(1-v/.55):-.5*(v-.55)/.45]});
@@ -1155,7 +1161,10 @@ const keyName=()=>$('bJ').offsetParent?'Jump':'Space';
 function callout(x,y,text,hot){const f=Math.max(17,15/sc);g.font=`800 ${f}px "Zen Maru Gothic",system-ui,sans-serif`;const w=g.measureText(text).width+f*1.5,h=f*2,b=calm?0:Math.abs(Math.sin(T*7))*4;box(x-w/2-3,y-h/2-3-b,w+6,h+6,h/2+3,'#12343b');box(x-w/2,y-h/2-b,w,h,h/2,hot?'#e8472f':'#ffc64a');g.fillStyle=hot?'#fff':'#12343b';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1-b);g.textAlign='start';g.textBaseline='alphabetic'}
 function tramCue(){if(mode!=='play'||ready>0||respawn)return;const c=pr(P.x,P.y),h=P.h;if(P.st==='glide'){const R=L.rails[h.ri],k=h.mx/(R.x1-R.x0);if(k>.84)callout(c[0],c[1]-176,'Jump!',1)}
  else if(P.st==='roll'||P.st==='sway'&&h.k==='rim'){const last=h.k==='rim'||h.mx>=h.len-1,far=h.k==='rim'?h.hx>h.x-10:1;if(last&&far&&P.so>3.9&&P.sw>-.35)callout(c[0],c[1]-176,'Jump!',1);else callout(c[0],c[1]-176,P.so>=0?'Tap right':'Tap left')}}
-function breath(){if(!L.haul||mode!=='play'||ready>0||respawn||P.st!=='ground'||!tiring())return;const c=pr(P.x,P.y);if(P.push){if(L.sleds[0].o===0)callout(c[0],c[1]-136,P.grip>5?`Tap ${keyName()} to shove`:'Keep going!')}else if(L.sleds[0].o>=1&&P.grip<55)callout(c[0],c[1]-136,Math.abs(P.vx)<40?'Catching breath...':'Too tired! Stand still')}
+function heaveBar(c){const f=Math.max(1,.9/sc),w=190*f,h=20*f,x=c[0]-w/2,y=c[1]-146,k=HEAVE[P.push-1],slip=P.hk===3&&P.ht>0,u=needle(),hot=Math.abs(u-GOLDAT)<k.w/2;
+ box(x-5*f,y-5*f,w+10*f,h+10*f,h/2+5*f,'#12343b');box(x,y,w,h,h/2,slip?'#7d3a30':'#2b6a70');if(!slip){box(x+w*(GOLDAT-k.w/2),y,w*k.w,h,4*f,'#ffc64a');box(x+w*(GOLDAT-k.w*.2),y,w*k.w*.4,h,3*f,'#fff3dc');box(x+w*u-4*f,y-8*f,8*f,h+16*f,4*f,'#12343b');box(x+w*u-2*f,y-6*f,4*f,h+12*f,2*f,hot?'#e8472f':'#fff')}
+ callout(c[0],y-32*f,P.ht>0?['','Heave!','Perfect!','Slipped!'][P.hk]+(P.hk<3&&P.hc>1?` x${P.hc}`:''):P.grip<5?'Worn out! Let go and rest':`${keyName()} on the gold`,slip)}
+function breath(){if(!L.haul||mode!=='play'||ready>0||respawn||P.st!=='ground'||!tiring())return;const c=pr(P.x,P.y);if(P.push){if(L.sleds[0].o===0)heaveBar(c)}else if(L.sleds[0].o>=1&&P.grip<55)callout(c[0],c[1]-136,Math.abs(P.vx)<40?'Catching breath...':'Too tired! Stand still')}
 /* on the twin walls: where the next jump lands, and when to press */
 function wallCue(){if(si!==3||mode!=='play')return;const st=P.st==='ground'&&P.on===L.plats[0],c=L.chim;if(!st&&P.st!=='cling')return;
  const k=st?(P.x>410?-1:1):-P.side,x1=k>0?c.r-15:c.l+15,t1=Math.abs(x1-P.x)/600,at=t=>pr(P.x+600*k*t,P.y-45-690*t+1000*t*t,0),e=pr(k>0?c.r:c.l,P.y-45-690*t1+1000*t1*t1,0);
@@ -1164,7 +1173,7 @@ function wallCue(){if(si!==3||mode!=='play')return;const st=P.st==='ground'&&P.o
  const me=pr(P.x,P.y),sl=!st&&c.slick.some(q=>q[0]===P.side&&P.y-50>q[1]&&P.y-50<q[2]);callout(me[0]-k*(st?62:46),me[1]-(st?142:128),st?`Press ${keyName()}`:sl?'Slippery! Jump!':P.y>-250?`${keyName()} again!`:'Jump!',!st)}
 /* on the last rope: which side to tap next */
 function ropeCue(){if(P.st!=='rope'||mode!=='play')return;const c=pr(P.x,P.y),y=c[1]-30,z=P.slip>0;for(const k of[-1,1]){const on=!z&&P.last!==k,x=c[0]+k*72;disc(x,y,23,'#12343b');disc(x,y,19,on?'#ffc64a':'#3a5a62');poly([[x+k*9,y],[x-k*6,y-9],[x-k*6,y+9]],on?'#12343b':'#7d979c')}}
-function ui(){tag();wallCue();tramCue();ropeCue();const m=P.h;if(P.st==='mast'&&mode==='play'){const c=pr(m.x,P.y-REACH),x=c[0]+58,y=c[1]-14;box(x,y,150,28,8,'#12343b');box(x+6+138*.32,y+6,138*.36,16,4,'#ffc64a');box(x+3+138*(m.sp||0),y+2,7,24,3,'#fff')}
+function ui(){tag();wallCue();tramCue();breath();ropeCue();const m=P.h;if(P.st==='mast'&&mode==='play'){const c=pr(m.x,P.y-REACH),x=c[0]+58,y=c[1]-14;box(x,y,150,28,8,'#12343b');box(x+6+138*.32,y+6,138*.36,16,4,'#ffc64a');box(x+3+138*(m.sp||0),y+2,7,24,3,'#fff')}
  if(P.lift&&P.st==='ground'){const c=pr(P.x,P.y),q=P.lift.o;box(c[0]-62,c[1]-120,16,96,5,'#12343b');box(c[0]-59,c[1]-27-90*q,10,90*q,4,'#ffc64a')}}
 function draw(tv){if(!tv)view();if(!tv&&stillsReady()&&IN.t>=DIVE){drawStills();const k=dpr*sc;g.setTransform(k,0,0,k,0,0);lightsOver();return}
  faces=[];const S=STAGES[si],k=tv?sc:dpr*sc,K=tv?.flip?-k:k,OX=tv?.flip?384:0;g.setTransform(k,0,0,k,0,0);g.lineCap='butt';g.lineJoin='round';sea(S);
@@ -1608,7 +1617,7 @@ function leave(){const R=ROOM;if(!R)return;ROOM=null;clearTimeout(R.retry);clear
 function netFail(msg){leave();openNet();$('ns').textContent=msg}
 /* running a turn: record and send */
 function runTurn(){if(!myTurn())return enter();start(TN.round,false);ROOM.rec={n:0,c:0,key:turnKey()};badge()}
-const BITS=['l','r','d','j','tj','tl','tr'],PN=['x','y','vx','vy','face','grip','cool','buf','coy','ko','ph','t','land','kick','last','side','d','vd','dep','sw','so','v','gasp','miss','leap','o','mx','my','tx','a','phi','sa','aim','sk','slip','pull','mv','nq','wx','wy','pa','pb','bad','push','bar'],
+const BITS=['l','r','d','j','tj','tl','tr'],PN=['x','y','vx','vy','face','grip','cool','buf','coy','ko','ph','t','land','kick','last','side','d','vd','dep','sw','so','v','gasp','miss','leap','o','mx','my','tx','a','phi','sa','aim','sk','slip','pull','mv','nq','wx','wy','pa','pb','bad','push','bar','hv','hk','ht','hc'],
  PS=['wall','ground','air','hang','swing','mast','hull','mantle','cling','rope','swim','spin','sway','slide','gone','stride','glide','roll'],KINDS=['ropes','holds','masts','spins'],DYN={plats:['x','y','s'],ropes:['th','om'],holds:['br','mx','ri'],masts:['m','r','pr'],gates:['o','lock'],spins:['a'],wheels:['a'],sleds:['x','o','sv']};
 const r3=v=>Math.round((+v||0)*1000)/1000;
 const refOf=h=>{if(!h)return 0;if(h===L.climb)return[4,0];const k=KINDS.findIndex(k=>L[k].includes(h));return k<0?0:[k,L[KINDS[k]].indexOf(h)]};
