@@ -1,7 +1,7 @@
 -- Run once in the Supabase SQL editor.
 create table public.scores (
   id bigint generated always as identity primary key,
-  board smallint not null check (board in (12, 13, 16, 18, 19)),  -- 19 full run, 16 Quay, 12 Shipyard, 13 Underpier, 18 Lighthouse
+  board smallint not null check (board in (12, 13, 18, 20, 21)),  -- 21 full run, 20 Quay, 12 Shipyard, 13 Underpier, 18 Lighthouse
   name text not null check (char_length(btrim(name)) between 1 and 16),
   time numeric(8,2) not null check (time > 5),
   falls smallint not null check (falls between 0 and 999),
@@ -18,4 +18,4 @@ create policy "add scores" on public.scores for insert to anon with check (true)
 
 -- Already ran an earlier copy of this file? Run only these two lines instead:
 -- alter table public.scores drop constraint scores_board_check;
--- alter table public.scores add constraint scores_board_check check (board in (0, 1, 2, 3, 4, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19));
+-- alter table public.scores add constraint scores_board_check check (board in (0, 1, 2, 3, 4, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21));
