@@ -292,7 +292,7 @@ const dock=(x,w,y=500,o={})=>({k:'dock',x,w,y,cp:1,...o});
 const STEP0=4046,STEP=124,WHEELS=[[1.25,0,5,2,3,2],[1.35,1.3,2,4,2,3],[1.45,2.6,3,2,5,2,2],[1.4,.7,2,5,3,2],[-1.35,1.9,4,2,3,2],[-1.5,3.1,2,3,2,5,2],[-1.4,.4,5,2,2,3],[1.45,2.2,3,2,5,2],[1.55,1.1,2,2,5,2,3],[1.6,2.9,5,3,2,2]];
 // The lighthouse wall, bottom row first: o is a hold, x is a cracked one. FL2 and FL3 are the landings above it.
 const GRIPS=['.o.','o.o','.x.','..o','..x','.o.','x..','...','o..','.o.','..o','...','..o','.x.','o..','o.o','.o.','x.x','x.o','..o','.x.','o..','.o.','.o.','..o','..x','.o.','x..','o..','.o.'],
- FL2=-880-GRIPS.length*55+30,FL3=FL2-720,ROPE=1700,TOPY=FL3-ROPE-80;
+ FL2=-880-GRIPS.length*55+30,FL3=FL2-720,ROPE=1270,TOPY=FL3-ROPE-80;
 const STAGES=[
 {name:'The Quay',blurb:'Sprint and leap',limit:100,path:[1,1435,2290,2985,3950],rock:['#d9c79a','#a99a78','#74705f'],sea:['#3fb0b0','#176a78'],
  build:()=>({plats:[dock(0,420),...[0,1,2,3,4].map(i=>({k:'buoy',x:478+i*170,w:92,y:i%2?474:504})),dock(1310,250),
@@ -324,7 +324,7 @@ const STAGES=[
   holds:GRIPS.flatMap((q,r)=>[...q].flatMap((v,c)=>v==='.'?[]:[{k:'grip',x:330+c*80,y:-880-r*55,c,r,crumble:v==='x'?1:0,top:r===GRIPS.length-1}])),
   masts:[{x:410,y:FL2-150,n:12,gap:50,up:1}],chim:{l:300,r:520,top:-700,slick:[[1,60,200],[-1,-190,-50],[1,-470,-330]]},
   climb:{x:410,y0:FL3-100,y1:TOPY+40},end:{y:TOPY+80},
-  zones:[[0,'Twin walls','Press Jump to spring to a wall. Each time you touch one, press Jump again to bounce higher. Blue tiles are slippery.'],[1,'Hand holds','Tap left or right to reach up and across. Tap jump to reach straight up. Cracked holds break.'],[2,'Signal ladder','Hop the bar up the rungs. Tap jump when the marker is in the gold.'],[3,'The last rope','Tap left and right in turn. Too fast burns your grip.']]})}
+  zones:[[0,'Twin walls','Press Jump to spring to a wall. Each time you touch one, press Jump again to bounce higher. Blue tiles are slippery.'],[1,'Hand holds','Tap left or right to reach up and across. Tap jump to reach straight up. Cracked holds break.'],[2,'Signal ladder','Hop the bar up the rungs. Tap jump when the marker is in the gold.'],[3,'The last rope','Tap left and right in turn, each time the ring closes. The beat gets faster at each band. Hold Down (or Drop) to lock your feet and rest.']]})}
 ];
 /* ---------- state ---------- */
 let store={best:[],full:0,strict:false,mute:false};
@@ -333,7 +333,7 @@ const save=()=>{try{localStorage.setItem('lantern-run',JSON.stringify(store))}ca
 let TN=null,prog=0,fullFalls=0,L,si=0,mode='menu',full=false,total=0,time=0,T=0,falls=0,zone=-1,tipT=0,shake=0,cam={x:0,y:0},parts=[],scarf=[],respawn=0,done=0;
 let RACE=null,quiet=false;
 let I={l:0,r:0,d:0,j:0,tj:0,tl:0,tr:0},P={};
-function place(p){Object.assign(P,{x:p.k==='floor'?p.x+p.w/2:p.x+Math.min(110,p.w/2),y:p.y,vx:0,vy:0,st:'ground',on:p,h:null,face:1,grip:100,cool:0,buf:0,coy:0,ko:0,ph:0,t:0,land:0,kick:0,last:0,side:1,d:0,vd:0,dep:0,sw:0,so:0,v:0,gasp:0,miss:0,push:0,bar:0,hv:0,hk:0,ht:0,hc:0,lt:0});L.cp=p;scarf=[...Array(10)].map((_,i)=>({x:P.x-(P.face||1)*(7+i*1.6),y:P.y-68+i*5,px:P.x-(P.face||1)*(7+i*1.6),py:P.y-68+i*5}))}
+function place(p){P.pull=P.slip=P.last=P.hv=0;P.nq=-1;Object.assign(P,{x:p.k==='floor'?p.x+p.w/2:p.x+Math.min(110,p.w/2),y:p.y,vx:0,vy:0,st:'ground',on:p,h:null,face:1,grip:100,cool:0,buf:0,coy:0,ko:0,ph:0,t:0,land:0,kick:0,last:0,side:1,d:0,vd:0,dep:0,sw:0,so:0,v:0,gasp:0,miss:0,push:0,bar:0,hv:0,hk:0,ht:0,hc:0,lt:0});L.cp=p;scarf=[...Array(10)].map((_,i)=>({x:P.x-(P.face||1)*(7+i*1.6),y:P.y-68+i*5,px:P.x-(P.face||1)*(7+i*1.6),py:P.y-68+i*5}))}
 function load(i){si=i;L=STAGES[i].build();L.weary=STAGES[i].weary;for(const k of ['plats','ropes','holds','masts','hammers','gates','spins','wheels','crates','sleds','rails'])L[k]=L[k]||[];
  L.plats.forEach(p=>{p.y0=p.y;p.x0=p.x;p.dx=0;p.s=0});L.gates.forEach(q=>{q.o=0;q.lock=0});L.holds.forEach(h=>{h.w=h.w||0;h.hx=h.x;h.hy=h.y;h.br=0;h.mx=0;h.ri=0});L.masts.forEach(m=>m.m=0);setPath();
  time=0;falls=0;zone=-1;prog=0;parts=[];hush();respawn=0;sad=null;wipe=0;done=0;place(L.plats[0]);movers(0);snap()}
@@ -492,7 +492,7 @@ function air(dt,dir){
  for(const m of L.spins)if(free(m)&&!P.miss&&Math.abs(P.x-m.x)<28&&P.y>300&&P.y<565){P.sa=P.vx>=0?Math.PI:0;return grab('spin',m)}
  for(const m of L.masts)if(free(m)&&Math.abs(hx-m.x)<26&&hy<m.y+40&&hy>m.y-170){m.r=0;m.m=0;m.pr=0;return grab('mast',m)}
  for(const h of L.holds)if(free(h)&&h.br<1.3&&hx>h.hx-(h.w?14:36)&&hx<h.hx+h.w+(h.w?14:36)&&Math.abs(hy-h.hy)<(h.w?30:50)&&P.vy>-420){P.o=cl(hx-h.hx,0,h.w);if(h.k==='glide'){P.face=1;P.o=h.w/2;P.v=50;P.sw=-.15;P.so=0;return grab('glide',h)}if(h.k==='roll'){P.face=1;P.o=h.w/2;P.v=0;P.sw=-.12;P.so=.6;return grab('roll',h)}if(h.k==='drift'||h.k==='rim'){if(h.k==='rim'){P.grip-=6;P.kick=0}P.face=1;P.sw=-.12;P.so=P.vx*.004;return grab('sway',h)}if(h.k==='grip'){P.mv=1;P.mx=P.x;P.my=P.y;P.nq=0;return grab('wall',h)}return grab('hang',h)}
- if(L.climb&&P.y<=L.climb.y0+110&&I.j&&P.vy>-650){P.x=L.climb.x;P.last=0;P.slip=0;grab('rope',L.climb)}}
+ if(L.climb&&P.y<=L.climb.y0+110&&I.j&&P.vy>-650){P.x=L.climb.x;P.last=P.slip=P.pull=P.hc=P.hk=P.ht=0;P.hv=.35;P.nq=-1;grab('rope',L.climb)}}
 function mantle0(p){P.on=p;P.mx=P.x;P.my=P.y;P.h=null;P.vx=P.vy=0;P.tx=P.x<p.x+p.w/2?Math.max(P.x,p.x+16):P.x;setSt('mantle');sfx('grab')}
 function mantle(){const u=cl(P.t/.36,0,1);P.y=mix(P.my,P.on.y,Math.min(1,u*1.4));P.x=mix(P.mx,P.tx,u*u);if(u>=1){P.vx=60;setSt('ground')}}
 function hang(dt,dir){const h=P.h;P.grip-=(dir&&h.w?11:6.5)*dt;if(h.w)P.o=cl(P.o+dir*120*dt,0,h.w);
@@ -556,11 +556,21 @@ function hull(dt,dir){const H=L.hull,s=H.W*Math.cos(P.a),c=H.H*Math.sin(P.a),n=M
 function cling(dt){const c=L.chim,sl=c.slick.some(q=>q[0]===P.side&&P.y-50>q[1]&&P.y-50<q[2]);P.vy=mix(P.vy,sl?330:55,Math.min(1,dt*8));P.y+=P.vy*dt;P.grip-=1.5*dt;
  if(P.y>=500){P.y=500;P.on=L.plats[0];P.vy=0;setSt('ground');return}
  if(P.buf){jump(-690);P.vx=-P.side*600;P.kick=1;P.face=-P.side}}
-function rope(dt){const c=P.h;P.x=c.x;
- if(P.slip>0){P.slip-=dt;P.y=Math.min(c.y0+100,P.y+260*dt);P.grip=Math.min(100,P.grip+34*dt);return}
- P.grip=Math.min(100,P.grip+8*dt);const k=I.tl?-1:I.tr?1:0;P.pull=(P.pull||0)*(1-Math.min(1,dt*14));P.y-=P.pull*dt*14;
- if(k){if(k!==P.last){P.pull=(P.pull||0)+31;P.last=k;P.grip-=2.1;sfx('step')}else{P.y+=18;P.grip-=4;sfx('fail')}}
- P.ph=mix(P.ph,P.last,Math.min(1,dt*18));if(P.grip<=0){P.slip=.7;sfx('fail')}}
+// The last rope is climbed on a beat. Three marked lengths, each with a quicker beat and a narrower window; w is seconds either side.
+// P.hv counts beats, P.nq is the beat already used, P.hc the clean pulls in a row, P.hk what the last tap was (4: feet locked).
+const PULSE=[{t:.6,w:.155},{t:.52,w:.14},{t:.45,w:.125}],PULL=53,ropeAt=u=>L.climb.y0+(L.end.y-L.climb.y0)*u;
+const ropePart=()=>P.y<ropeAt(2/3)?2:P.y<ropeAt(1/3)?1:0,offBeat=()=>Math.abs(P.hv-Math.round(P.hv))*PULSE[ropePart()].t;
+function rope(dt){const c=P.h,n=ropePart(),q=PULSE[n];P.x=c.x;const was=Math.floor(P.hv);P.hv+=dt/q.t;if(Math.floor(P.hv)!==was)sfx('drum');else if(Math.floor(P.hv+.5)!==Math.floor(P.hv+.5-dt/q.t))sfx('brush');
+ P.ht=Math.max(0,P.ht-dt);
+ if(P.slip>0){P.slip-=dt;P.y=Math.min(c.y0+100,P.y+190*dt);P.pull=0;if(P.grip<30)P.grip+=50*dt;return}
+ P.pull*=1-Math.min(1,dt*14);P.y-=P.pull*dt*14;P.ph=mix(P.ph,P.last,Math.min(1,dt*18));
+ if(I.d){if(P.hk!==4)sfx('grab');P.hk=4;P.ht=.1;P.grip=Math.min(100,P.grip+42*dt);return}
+ if(P.hk===4){P.hk=0;P.ht=0}
+ const k=I.tl?-1:I.tr?1:0;if(k){const b=Math.round(P.hv),e=offBeat();
+  if(e>q.w||b===P.nq||k===P.last){P.hk=3;P.hc=0;P.slip=.16;P.grip-=5;sfx('fail')}
+  else{const top=e<q.w*.42;P.hc=Math.min(9,P.hc+1);P.hk=top?2:1;P.pull+=PULL*(top?1.14:1)*(1+.04*Math.min(5,P.hc-1));P.nq=b;P.last=k;P.grip-=4.2;sfx(top?'chime':'step');if(ropePart()>n)sfx('cheer')}
+  P.ht=.55}
+ if(P.grip<=0){P.grip=0;P.slip=.8;P.hc=0;P.hk=3;P.ht=.8;sfx('fail')}}
 function cloth(dt){const s=scarf,n=s.length,f=P.face||1;if(!n||P.st==='gone')return;const a=neck();s[0].x=a.x-6*f;s[0].y=a.y+1;const sp=Math.min(1,Math.hypot(P.vx,P.vy)/420),gust=.5+.5*Math.sin(T*.9)*Math.sin(T*2.3+1);
  for(let i=1;i<n;i++){const q=s[i],u=i/n,vx=(q.x-q.px)*.955,vy=(q.y-q.py)*.955,wave=Math.sin(T*(3.2+sp*8)-i*.62);q.px=q.x;q.py=q.y;q.x+=vx+(-f*(70+150*gust)+wave*70*u)*dt*dt*4;q.y+=vy+(760-sp*330+wave*(90+sp*900)*u)*dt*dt;
   // it lies on the back, not through it
@@ -1166,7 +1176,7 @@ function pose(){const f=P.face,s=P.st,q=Math.sin,w=P.ph;let hd,lean=0,crouch=0,A
  else if(s==='swing'){A=[[2,-REACH],[-2,-REACH+13]];lh=1;F=[[15,-9],[6,-4]]}
  else if(s==='mantle'){A=[[16,-52],[14,-50]];crouch=13;lean=8;F=[[6,-14],[-6,0]]}
  else if(s==='cling'){A=[[-15,-86],[-15,-60]];F=[[-15,-28],[-15,-7]];crouch=7}
- else if(s==='rope'){const k=P.ph*14;A=[[2,-94-k],[-2,-94+k]];lh=1;F=[[5,-12-k*.6],[4,-12+k*.6]];crouch=5}
+ else if(s==='rope'){const k=P.ph*14,lk=P.hk===4?7:0;A=[[2,-94-k],[-2,-94+k]];lh=1;F=[[5,-12-(lk?9:k*.6)],[4,-12+(lk?-7:k*.6)]];crouch=5+lk*.6}
  return{f,hx:P.x-lean*.1*f,hy:P.y-41+crouch,nx:P.x+lean*.9*f,ny:P.y-70+crouch,A,F,la,lh,hd,tw,hw,wall}}
 // moves melt into each other over a tenth of a second instead of snapping
 const was0={k:'',T:-9,t0:-9,r:null,from:null,f:1};
@@ -1211,7 +1221,12 @@ function wallCue(){if(si!==3||mode!=='play')return;const st=P.st==='ground'&&P.o
  g.strokeStyle='#12343b';g.lineWidth=9;const R=17+(calm?0:Math.sin(T*9)*2);g.beginPath();g.ellipse(e[0],e[1],R*.6,R,0,0,TAU);g.stroke();g.strokeStyle='#ffc64a';g.lineWidth=5;g.stroke();
  const me=pr(P.x,P.y),sl=!st&&c.slick.some(q=>q[0]===P.side&&P.y-50>q[1]&&P.y-50<q[2]);callout(me[0]-k*(st?62:46),me[1]-(st?142:128),st?`Press ${keyName()}`:sl?'Slippery! Jump!':P.y>-250?`${keyName()} again!`:'Jump!',!st)}
 /* on the last rope: which side to tap next */
-function ropeCue(){if(P.st!=='rope'||mode!=='play')return;const c=pr(P.x,P.y),y=c[1]-30,z=P.slip>0;for(const k of[-1,1]){const on=!z&&P.last!==k,x=c[0]+k*72;disc(x,y,23,'#12343b');disc(x,y,19,on?'#ffc64a':'#3a5a62');poly([[x+k*9,y],[x-k*6,y-9],[x-k*6,y+9]],on?'#12343b':'#7d979c')}}
+function ropeCue(){if(P.st!=='rope'||mode!=='play')return;const c=pr(P.x,P.y),f=Math.max(1,.85/sc),y=c[1]-34,z=P.slip>0,lk=P.hk===4,q=PULSE[ropePart()],u=P.hv-Math.floor(P.hv),used=Math.round(P.hv)===P.nq,hot=!z&&!lk&&!used&&offBeat()<q.w;
+ for(const k of[-1,1]){const on=!z&&!lk&&P.last!==k,x=c[0]+k*78*f;disc(x,y,26*f,'#12343b');disc(x,y,22*f,on?hot?'#fff3dc':'#ffc64a':'#3a5a62');poly([[x+k*10*f,y],[x-k*7*f,y-10*f],[x-k*7*f,y+10*f]],on?hot?'#e8472f':'#12343b':'#7d979c');
+  if(on){const R=(26+44*(u<.5&&!used?0:1-u))*f;g.strokeStyle='#12343b';g.lineWidth=7*f;g.beginPath();g.arc(x,y,R,0,TAU);g.stroke();g.strokeStyle=hot?'#e8472f':'#fff3dc';g.lineWidth=3.5*f;g.beginPath();g.arc(x,y,R,0,TAU);g.stroke()}}
+ const low=P.grip<22,w=130*f,x=c[0]-w/2,b=c[1]+34*f;box(x-4*f,b-4*f,w+8*f,20*f,10*f,'#12343b');box(x,b,w,12*f,6*f,'#2b6a70');if(P.grip>3)box(x,b,Math.max(12*f,w*P.grip/100),12*f,6*f,low?'#ff6a43':'#ffc64a');
+ const dn=$('bJ').offsetParent?'Drop':RACE&&!RACE.cpu&&!RACE.k?'S':'Down';
+ callout(c[0],c[1]-150*Math.max(1,f*.95),lk?'Feet locked. Resting...':z&&P.grip<30?'Lost your grip!':P.ht>0&&P.hk?['','Good!','Perfect!','Off the beat!'][P.hk]+(P.hk<3&&P.hc>1?` x${P.hc}`:''):low?`Hold ${dn} to rest`:P.last?'Tap as the ring closes':'Tap left as the ring closes',z||low&&!lk)}
 function ui(){tag();wallCue();tramCue();breath();energyCue();gripCue();ropeCue();const m=P.h;if(P.st==='mast'&&mode==='play'){const c=pr(m.x,P.y-REACH),x=c[0]+58,y=c[1]-14,[at,wd]=spot(m);box(x,y,150,28,8,'#12343b');box(x+6+138*(at-wd/2),y+6,138*wd,16,4,'#ffc64a');box(x+3+138*(m.sp||0),y+2,7,24,3,'#fff')}
  if(P.lift&&P.st==='ground'){const c=pr(P.x,P.y),q=P.lift.o;box(c[0]-62,c[1]-120,16,96,5,'#12343b');box(c[0]-59,c[1]-27-90*q,10,90*q,4,'#ffc64a')}}
 function draw(tv){if(!tv)view();if(!tv&&stillsReady()&&IN.t>=DIVE){drawStills();const k=dpr*sc;g.setTransform(k,0,0,k,0,0);lightsOver();return}
@@ -1226,7 +1241,7 @@ function draw(tv){if(!tv)view();if(!tv&&stillsReady()&&IN.t>=DIVE){drawStills();
  const all=items(),base=[...L.plats.map(p=>[p.x,p.x+p.w]),...(L.hull?[[L.hull.x0,L.hull.x0+660]]:[]),...(L.pool?[[L.pool.x0,L.pool.x1]]:[])],hosts=base.filter(b=>b[1]-b[0]>150),key=(a,b)=>pk((a+b)/2);
  for(const o of all){const a=pr(o.x0,300),b=pr(o.x1,300);if(b[0]<cam.x-260||a[0]>cam.x+VW+260)continue;const host=si!==3&&hosts.find(b=>(b[0]!==o.x0||b[1]!==o.x1)&&o.x0>=b[0]&&o.x1<=b[1]),side=(x0,x1)=>fx<x0?!sg(x0).b:fx>x1?sg(x1).b:0,front=o.fr!==undefined?o.fr:host&&(fx<host[0]||fx>host[1])?side(...host):side(o.x0,o.x1);let z=key(o.x0,o.x1);if(!base.some(b=>b[0]===o.x0&&b[1]===o.x1))for(const b of base)if(o.x0>=b[0]&&o.x1<=b[1])z=Math.max(z,key(...b)+1+z*1e-4);(front?fore:back).push({k:o.z??z,f:o.f})}
  const run=a=>a.sort((x,y)=>x.k-y.k).forEach(o=>{g.lineCap='butt';o.f()});run(back);
- if(si===3){const y=P.y;if(y<FL2-100||mode==='won'||mode==='intro'){const a=pr(410,L.climb.y0+90),b=pr(410,TOPY+10);{rline(a,b);for(let v=L.climb.y0;v>TOPY+20;v-=24){const c=pr(410,v);if(c[1]>cam.y-20&&c[1]<cam.y+VH+20)line([[c[0]-4,c[1]],[c[0]+4,c[1]-8]],'#7b5636',2)}}}}
+ if(si===3){const y=P.y;if(y<FL2-100||mode==='won'||mode==='intro'){const a=pr(410,L.climb.y0+90),b=pr(410,TOPY+10);{rline(a,b);for(let v=L.climb.y0;v>TOPY+20;v-=24){const c=pr(410,v);if(c[1]>cam.y-20&&c[1]<cam.y+VH+20)line([[c[0]-4,c[1]],[c[0]+4,c[1]-8]],'#7b5636',2)}for(const u of[1/3,2/3]){const c=pr(410,ropeAt(u));line([[c[0],c[1]-13],[c[0],c[1]+13]],'#12343b',19);line([[c[0],c[1]-10],[c[0],c[1]+10]],u<.5?'#ffc64a':'#e8472f',13)}}}}
  if(sh&&sh.p)sh.f();if(!tv&&unseen());else if(!tv&&P.st!=='gone'){const c=pr(P.x,P.y-50,P.d||0);sprite(c[0],c[1],runner,RP,sh&&sh.p&&sh.cast)}else runner();run(fore);
  if(!tv){gradeView();g.setTransform(K,0,0,k,OX+(-cam.x+sx)*K,(-cam.y+sy)*k);ui()}
  for(const p of parts){const c=pr(p.x,p.y);g.globalAlpha=cl(p.l*2,0,1);if(hq){const z=Math.max(1,Math.round(p.r/PX))*PX;g.fillStyle=p.c;g.fillRect(Math.round((c[0]-z)/PX)*PX,Math.round((c[1]-z)/PX)*PX,z*2,z*2)}else disc(c[0],c[1],p.r,p.c)}g.globalAlpha=1;if(tv)return;
@@ -1502,19 +1517,19 @@ let ac,out,nb,beat=0,nt=0;
 function audio(){if(!ac)try{ac=new AudioContext();out=ac.createGain();out.gain.value=store.mute?0:.5;out.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null}ac?.resume?.().catch(()=>{})}
 function tone(f,t,l,v,ty='triangle',f2){const o=ac.createOscillator(),a=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+l);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(a).connect(out);o.start(t);o.stop(t+l)}
 function hiss(t,l,v,f){const s=ac.createBufferSource(),a=ac.createGain(),b=ac.createBiquadFilter();s.buffer=nb;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=.7;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+l);s.connect(b).connect(a).connect(out);s.start(t);s.stop(t+l)}
-function sfx(n){if(!ac||store.mute||quiet)return;const t=ac.currentTime;({jump:()=>tone(260,t,.16,.16,'triangle',520),grab:()=>{tone(520,t,.07,.2,'square',300);hiss(t,.06,.2,2500)},step:()=>hiss(t,.05,.16,900),splash:()=>{hiss(t,.8,.7,700);tone(160,t,.4,.3,'sine',50)},aww:()=>{hiss(t,1.3,.16,700);[330,392,494].forEach(f=>tone(f,t,1.1,.05,'sine',f*.72))},slosh:()=>{hiss(t,.3,.42,900);tone(130,t,.15,.2,'sine',60)},slap:()=>{hiss(t,.05,.5,2600);tone(240,t,.08,.25,'sine',120)},clap:()=>hiss(t,.05,.34,1900),sob:()=>{tone(520,t,.17,.09,'triangle',430);tone(470,t+.2,.2,.08,'triangle',360)},yell:()=>{tone(210,t,1.5,.2,'sawtooth',330);tone(317,t,1.5,.1,'square',480);hiss(t,1.4,.1,1500)},tick:()=>tone(660,t,.06,.16,'square'),tock:()=>{tone(990,t,.09,.26,'square');tone(62,t,.2,.5,'sine',40);tone(58,t+.24,.2,.36,'sine',38)},beep:()=>tone(440,t,.22,.34,'square'),go:()=>{tone(880,t,.6,.34,'square');tone(1320,t,.6,.16,'triangle');hiss(t,.5,.25,1800)},next:()=>[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.13,.22,.26,'triangle')),lamp:()=>{tone(84,t,.32,.4,'sine',38);tone(1900,t,.03,.05,'square');hiss(t,.06,.14,1500)},thud:()=>tone(110,t,.22,.5,'sine',40),clank:()=>{tone(880,t,.2,.18,'square');tone(1320,t,.25,.12)},fail:()=>tone(220,t,.25,.2,'sawtooth',110),rocket:()=>tone(300,t,.5,.05,'sine',1100),boom:()=>{tone(90,t,.5,.32,'sine',35);hiss(t,.55,.24,500);hiss(t+.12,.7,.07,5200)},roar:()=>{hiss(t,3.2,.34,1100);hiss(t+.3,2.6,.2,1900)},cheer:()=>hiss(t,1.1,.22,1300),win:()=>{[392,494,587,784].forEach((f,i)=>tone(f,t+i*.12,.5,.25));hiss(t,2,.4,1300)}})[n]?.()}
+function sfx(n){if(!ac||store.mute||quiet)return;const t=ac.currentTime;({jump:()=>tone(260,t,.16,.16,'triangle',520),grab:()=>{tone(520,t,.07,.2,'square',300);hiss(t,.06,.2,2500)},step:()=>hiss(t,.05,.16,900),splash:()=>{hiss(t,.8,.7,700);tone(160,t,.4,.3,'sine',50)},aww:()=>{hiss(t,1.3,.16,700);[330,392,494].forEach(f=>tone(f,t,1.1,.05,'sine',f*.72))},slosh:()=>{hiss(t,.3,.42,900);tone(130,t,.15,.2,'sine',60)},slap:()=>{hiss(t,.05,.5,2600);tone(240,t,.08,.25,'sine',120)},clap:()=>hiss(t,.05,.34,1900),sob:()=>{tone(520,t,.17,.09,'triangle',430);tone(470,t+.2,.2,.08,'triangle',360)},yell:()=>{tone(210,t,1.5,.2,'sawtooth',330);tone(317,t,1.5,.1,'square',480);hiss(t,1.4,.1,1500)},drum:()=>tone(105,t,.16,.42,'sine',52),brush:()=>hiss(t,.05,.07,5200),chime:()=>{tone(784,t,.12,.1,'triangle');hiss(t,.05,.16,900)},tick:()=>tone(660,t,.06,.16,'square'),tock:()=>{tone(990,t,.09,.26,'square');tone(62,t,.2,.5,'sine',40);tone(58,t+.24,.2,.36,'sine',38)},beep:()=>tone(440,t,.22,.34,'square'),go:()=>{tone(880,t,.6,.34,'square');tone(1320,t,.6,.16,'triangle');hiss(t,.5,.25,1800)},next:()=>[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.13,.22,.26,'triangle')),lamp:()=>{tone(84,t,.32,.4,'sine',38);tone(1900,t,.03,.05,'square');hiss(t,.06,.14,1500)},thud:()=>tone(110,t,.22,.5,'sine',40),clank:()=>{tone(880,t,.2,.18,'square');tone(1320,t,.25,.12)},fail:()=>tone(220,t,.25,.2,'sawtooth',110),rocket:()=>tone(300,t,.5,.05,'sine',1100),boom:()=>{tone(90,t,.5,.32,'sine',35);hiss(t,.55,.24,500);hiss(t+.12,.7,.07,5200)},roar:()=>{hiss(t,3.2,.34,1100);hiss(t+.3,2.6,.2,1900)},cheer:()=>hiss(t,1.1,.22,1300),win:()=>{[392,494,587,784].forEach((f,i)=>tone(f,t+i*.12,.5,.25));hiss(t,2,.4,1300)}})[n]?.()}
 const TUNE=[0,,2,,4,2,,1,0,,4,,5,,3,,2,,,4,,3,1,,0,,1,2,,,,];
-function music(){if(!ac||mode!=='play'){nt=0;return}const d=60/(116+si*10)/2;if(!nt||nt<ac.currentTime-1)nt=ac.currentTime+.05;while(nt<ac.currentTime+.15){const i=beat++%32,S=[293.7,329.6,392,440,523.3,587.3];if(i%8===0||i%16===6)tone(120,nt,.25,.34,'sine',48);if(i%4===2)hiss(nt,.05,.08,4200);if(i%8===4)hiss(nt,.09,.13,1700);if(TUNE[i]!=null)tone(S[TUNE[i]]/(si===2?2:1),nt,.24,.08);if(i%16===0)tone([73.4,98,65.4,110][(beat>>4)%4],nt,d*14,.13);nt+=d}}
+function music(){if(!ac||mode!=='play'||P.st==='rope'){nt=0;return}const d=60/(116+si*10)/2;if(!nt||nt<ac.currentTime-1)nt=ac.currentTime+.05;while(nt<ac.currentTime+.15){const i=beat++%32,S=[293.7,329.6,392,440,523.3,587.3];if(i%8===0||i%16===6)tone(120,nt,.25,.34,'sine',48);if(i%4===2)hiss(nt,.05,.08,4200);if(i%8===4)hiss(nt,.09,.13,1700);if(TUNE[i]!=null)tone(S[TUNE[i]]/(si===2?2:1),nt,.24,.08);if(i%16===0)tone([73.4,98,65.4,110][(beat>>4)%4],nt,d*14,.13);nt+=d}}
 /* ---------- high scores ---------- */
 // Leave both blank to keep scores in this browser only. For a shared table, follow README.md
 // and paste the project URL and the PUBLISHABLE (anon) key. Never put a secret key here.
 const ONLINE={url:'https://hoijwyysjistsobntzwy.supabase.co',key:'sb_publishable_cAnoaaW5yWapEuatzVp8xA_fluSvJcr'};
 // Stages that change get a new board id, so times from different courses never mix.
-const BID=[25,20,24,22,18],KEY2='lantern-run-scores-8';
+const BID=[26,20,24,22,17],KEY2='lantern-run-scores-9';
 const BOARDS=['Full run',...STAGES.map(s=>s.name)],TOP=10; // board 0 is the full run, 1 to 4 are the stages
 let tables=[[],[],[],[],[]],pend=[],mine=null,tab=0,ask1=0;
 let old=[[],[],[],[],[]],past=false;
-try{const rd=k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&tables.map((_,i)=>Array.isArray(v[i])?v[i]:[])},v1=rd('lantern-run-scores'),v2=rd('lantern-run-scores-2'),v3=rd('lantern-run-scores-3'),v4=rd('lantern-run-scores-4'),v5=rd('lantern-run-scores-5'),v6=rd('lantern-run-scores-6'),v7=rd('lantern-run-scores-7'),v8=rd(KEY2);
+try{const rd=k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&tables.map((_,i)=>Array.isArray(v[i])?v[i]:[])},v1=rd('lantern-run-scores'),v2=rd('lantern-run-scores-2'),v3=rd('lantern-run-scores-3'),v4=rd('lantern-run-scores-4'),v5=rd('lantern-run-scores-5'),v6=rd('lantern-run-scores-6'),v7=rd('lantern-run-scores-7'),v8=rd('lantern-run-scores-8'),v9=rd(KEY2);
  // version 2 rebuilt stages 1 to 3, version 3 rebuilt the lighthouse; both changed the full run.
  // version 4 rebuilt the wheels in stage 1, which changed the full run again
  old=tables.map((_,i)=>i%4?v1?.[i]||[]:v2?.[i].length?v2[i]:v1?.[i]||[]);const t3=v3||tables.map((_,i)=>i%4?v2?.[i]||[]:[]);for(const i of[0,1])if(t3[i].length)old[i]=t3[i];const t4=v4||t3.map((t,i)=>i<2?[]:t);
@@ -1525,14 +1540,17 @@ try{const rd=k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&t
  // version 7 added the tram rail, wheel and trolley to stage 3
  for(const i of[0,3])if(t6[i].length)old[i]=t6[i];const t7=v7||t6.map((t,i)=>i%3?t:[]);
  // version 8 made the Shipyard longer and tied it to one pool of energy
- for(const i of[0,2])if(t7[i].length)old[i]=t7[i];tables=v8||t7.map((t,i)=>i%2?t:i===4?t:[])}catch(e){}
+ for(const i of[0,2])if(t7[i].length)old[i]=t7[i];const t8=v8||t7.map((t,i)=>i%2?t:i===4?t:[]);
+ // version 9 put the last rope on a beat
+ for(const i of[0,4])if(t8[i].length)old[i]=t8[i];tables=v9||t8.map((t,i)=>i%4?t:[])}catch(e){}
 if(!(store.course>=2)){store.earlier={best:[...store.best],full:store.full};store.best[0]=store.best[1]=store.best[2]=0}
 if(!(store.course>=3))store.best[3]=0;
 if(!(store.course>=4))store.best[0]=0;
 if(!(store.course>=5))store.best[3]=0;
 if(!(store.course>=6))store.best[0]=0;
 if(!(store.course>=7))store.best[2]=0;
-if(store.course!==8){store.best[1]=0;store.full=0;store.course=8;save()}
+if(!(store.course>=8))store.best[1]=0;
+if(store.course!==9){store.best[3]=0;store.full=0;store.course=9;save()}
 const rank=a=>a.sort((x,y)=>x.time-y.time||x.falls-y.falls).slice(0,TOP);
 const online=()=>ONLINE.url&&ONLINE.key;
 async function api(q,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
@@ -1830,7 +1848,7 @@ function hud(){const c=$('count'),tx=mode!=='play'?'':ready>0?String(Math.ceil(r
 /* ---------- head to head ----------
    Two runners race on two copies of the same course at once. The game keeps one runner's state in globals, so a race
    holds two sets of them ("worlds") and swaps each in to be stepped and drawn on its own half of the screen. */
-const cvs=[cv,$('c2')],CPU={easy:{n:'Pip',t:'easy',wait:1.7,p:.85,tap:54,aim:.08},medium:{n:'Marlo',t:'medium',wait:.95,p:.62,tap:38,aim:.05},hard:{n:'Vesper',t:'hard',wait:.15,p:.3,tap:27,aim:.03}};
+const cvs=[cv,$('c2')],CPU={easy:{n:'Pip',t:'easy',wait:1.7,p:.85,tap:54,aim:.08,beat:.16,rest:55},medium:{n:'Marlo',t:'medium',wait:.95,p:.62,tap:38,aim:.05,beat:.13,rest:45},hard:{n:'Vesper',t:'hard',wait:.15,p:.3,tap:27,aim:.03,beat:.06,rest:35}};
 const worldOut=()=>({P,I,L,mode,time,falls,zone,prog,shake,cam,parts,scarf,respawn,done,look,goT,ready,lit,faces,talk,bag,talkT,nextTalk,fw,wipe,was:{...was0}});
 function worldIn(k){const w=RACE.w[k];RACE.k=k;({P,I,L,mode,time,falls,zone,prog,shake,cam,parts,scarf,respawn,done,look,goT,ready,lit,faces,talk,bag,talkT,nextTalk,fw,wipe}=w);Object.assign(was0,w.was);cv=cvs[k];g=cv.getContext('2d')}
 function startRace(i){const R0=RACE;audio();TN=null;drill=null;full=false;hushScore();RACE={si:i,who:duel.who,cpu:duel.cpu,wins:R0?R0.wins:[0,0],w:[],k:0,first:-1,end:0,paused:false,shown:false,b:{}};document.body.classList.add('race');cvs[1].hidden=false;$('tip').hidden=true;$('panel').hidden=true;
@@ -1888,7 +1906,7 @@ function cpuPlay(dt){const B=RACE.b,C=CPU[RACE.cpu],st=P.st,J=()=>{I.tj=1;I.j=1}
  else if(st==='mast'){const m=P.h;if(m.r>=m.n-1){if(every(8))J()}else if(Math.abs(m.sp-spot2(m)-B.err)<.04)J()}
  else if(st==='hull'){I.r=1;if(P.a>1.15||P.v<60&&P.a>.8)J()}
  else if(st==='cling'){if(P.t>.08)J()}
- else if(st==='rope')beat()}
+ else if(st==='rope'){B.lock=P.grip<(B.lock?C.rest:16);if(B.lock)I.d=1;else if(!(P.slip>0)&&Math.round(P.hv)!==P.nq){const b=Math.round(P.hv);if(b!==B.bt){B.bt=b;B.off=(Math.random()+Math.random()-1)*C.beat}const t=PULSE[ropePart()].t;if((P.hv-b)*t>=B.off&&P.hv-b<.45&&B.done!==b){B.done=b;P.last<0?I.tr=1:I.tl=1}}}}
 const spot2=m=>spot(m)[0];
 // just lifted, with time to get through
 const hammerOpen=m=>{let u=(time/m.per+m.ph)%(1+(m.alt||0)),s=1;if(u>=1){u=(u-1)/m.alt;s=m.alt}return u>.93||(.62-u)*m.per*s>.85};
@@ -1907,7 +1925,7 @@ function frame(t){const raw=(t-last)/1000||0,d=Math.min(.05,raw);last=t;if(RACE)
  let held=null;if(mode!=='pause'){if(mode==='intro'){if(IN.part<1&&IN.t>DIVE&&!self.lanternTest)IN.z=diveZ(IN.t+acc);if(IN.want)takeStill();view();if(IN.part===1&&IN.px!==undefined&&!calm&&!self.lanternTest){const u=acc*120;held=[IN.x,IN.y];IN.x=mix(IN.px,IN.x,u);IN.y=mix(IN.py,IN.y,u)}}if(mode==='intro'&&IN.part===1&&raw<.3){IN.slow=(IN.slow||0)*.9+raw*.1;IN.fr=(IN.fr||0)+1;if(IN.fr>14&&IN.slow>.0195&&coarse>.5){coarse=Math.max(.5,coarse*.8);store.pan=coarse;save();IN.fr=0;IN.slow=0;size();view()}}
  const q=goal(),e=mode==='intro'?1:1-Math.exp(-d*6);cam.x+=(q.x-cam.x)*e;cam.y+=(q.y-cam.y)*e}
  if(!broadcast(d)){if(mode!=='intro'||IN.t<OV)film(d);draw()}if(held&&IN)[IN.x,IN.y]=held;if(mode!=='menu')hud();music();requestAnimationFrame(frame)}
-self.lanternRun={lists:{HATS,TOPS,BOTS},wear:l=>look=cleanLook(l),face:(c,l,a,y)=>portrait(c,l,a==='win',.62,y||0,0,a==='win'?'':a||''),race:{step:dt=>raceStep(dt),start:startRace,ask:duel},get s(){return{RACE,IN,sad,shot,filmMs,get hq(){return hq},get lvl(){return lvl},get dpr(){return dpr},ROOM,TN,P,L,I,si,drill,mode,time,falls,respawn}},step,start,startDrill,dn,look:h=>{if(h!=null)look=cleanLook({s:h%6,h:h%7,c:h%7,t:h%8,p:0,f:h%8,v:0})}};
+self.lanternRun={lists:{HATS,TOPS,BOTS},wear:l=>look=cleanLook(l),face:(c,l,a,y)=>portrait(c,l,a==='win',.62,y||0,0,a==='win'?'':a||''),race:{step:dt=>raceStep(dt),start:startRace,ask:duel},get s(){return{RACE,IN,sad,shot,filmMs,get hq(){return hq},get lvl(){return lvl},get dpr(){return dpr},ROOM,TN,P,L,I,si,drill,mode,time,falls,respawn}},rope:u=>ropeAt(u),step,start,startDrill,dn,look:h=>{if(h!=null)look=cleanLook({s:h%6,h:h%7,c:h%7,t:h%8,p:0,f:h%8,v:0})}};
 gfxStart();
 function boot(d){load(cl(d?.si|0,0,3));cards();show('menu');if(d?.play){start(si,!!d.full,+d.total||0);const p=L.plats[d.cp|0];if(p)place(p);time=+d.time||0;if(time)ready=0;fullFalls=+d.fullFalls||0;chain=Array.isArray(d.chain)?d.chain:[];pause()}if(d?.pend?.length){mode='over';ask('Save your time','Your finished run is still here.',[['Menu',menu]]);offer(d.pend);$('nm').value=d.nm||''}requestAnimationFrame(frame);bootRoom()}
 const hot=self.claude?.hot;hot?.snapshot(()=>({si,pend,nm:$('nm').value,play:!TN&&!drill&&!RACE&&(mode==='play'||mode==='pause'||mode==='intro'),full,total,fullFalls,chain,time,cp:L.plats.indexOf(L.cp)}));
