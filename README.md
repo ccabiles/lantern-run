@@ -62,3 +62,8 @@ The **Online room** button appears once both values are filled in. Rooms need no
 2 to 30 players take turns on one device. The roster and any unfinished tournament are kept in
 `localStorage`, so it can be resumed later in the same browser. Tournament times go into that
 browser's high scores, not the online table.
+
+## Practice and head to head
+
+- **Practice** starts at any obstacle, with no clock and no scores.
+- **Head to head** races two runners on two copies of the same stage at once, on a split screen. Race the computer (easy, medium or hard) or a second player on the same keyboard: A, D, W and S on the left, the arrow keys on the right.
