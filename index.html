@@ -324,7 +324,7 @@ const STAGES=[
   holds:GRIPS.flatMap((q,r)=>[...q].flatMap((v,c)=>v==='.'?[]:[{k:'grip',x:330+c*80,y:-880-r*55,c,r,crumble:v==='x'?1:0,top:r===GRIPS.length-1}])),
   masts:[{x:410,y:FL2-150,n:12,gap:50,up:1}],chim:{l:300,r:520,top:-700,slick:[[1,60,200],[-1,-190,-50],[1,-470,-330]]},
   climb:{x:410,y0:FL3-100,y1:TOPY+40},end:{y:TOPY+80},
-  zones:[[0,'Twin walls','Press Jump to spring to a wall. Each time you touch one, press Jump again to bounce higher. Blue tiles are slippery.'],[1,'Hand holds','Tap left or right to reach up and across. Tap jump to reach straight up. Cracked holds break. The holds change every time.'],[2,'Signal ladder','Hop the bar up the rungs. Tap jump when the marker is in the gold, which moves and shrinks with every rung. A miss drops you one.'],[3,'The last rope','Tap left and right in turn, each time the ring closes. The beat gets faster at each band. Hold Down (or Drop) to lock your feet and rest.']]})}
+  zones:[[0,'Twin walls','Press Jump to spring to a wall. Each time you touch one, press Jump again to bounce higher. Blue tiles are slippery.'],[1,'Hand holds','Tap left or right to reach up and across. Tap jump to reach straight up. Cracked holds break. The holds change every time.'],[2,'Signal ladder','Hop the bar up the rungs. Tap jump when the marker is in the gold, which moves and shrinks with every rung. A miss drops you one.'],[3,'The last rope','Tap left and right in turn, each time an arrow reaches the gold. The beat gets faster at each band. Hold Down (or Drop) to lock your feet and rest.']]})}
 ];
 /* ---------- state ---------- */
 let store={best:[],full:0,strict:false,mute:false};
@@ -1258,8 +1258,14 @@ function ropeCue(){if(P.st!=='rope'||mode!=='play')return;const c=pr(P.x,P.y),f=
  for(const k of[-1,1]){const on=!z&&!lk&&P.last!==k,x=c[0]+k*78*f;disc(x,y,26*f,'#12343b');disc(x,y,22*f,on?hot?'#fff3dc':'#ffc64a':'#3a5a62');poly([[x+k*10*f,y],[x-k*7*f,y-10*f],[x-k*7*f,y+10*f]],on?hot?'#e8472f':'#12343b':'#7d979c');
   if(on){const R=(26+44*(u<.5&&!used?0:1-u))*f;g.strokeStyle='#12343b';g.lineWidth=7*f;g.beginPath();g.arc(x,y,R,0,TAU);g.stroke();g.strokeStyle=hot?'#e8472f':'#fff3dc';g.lineWidth=3.5*f;g.beginPath();g.arc(x,y,R,0,TAU);g.stroke()}}
  const low=P.grip<22,w=130*f,x=c[0]-w/2,b=c[1]+34*f;box(x-4*f,b-4*f,w+8*f,20*f,10*f,'#12343b');box(x,b,w,12*f,6*f,'#2b6a70');if(P.grip>3)box(x,b,Math.max(12*f,w*P.grip/100),12*f,6*f,low?'#ff6a43':'#ffc64a');
+ // the beat as a picture, so the rope can be climbed with the sound off: arrows ride in, and the tap is due while one is on the gold
+ {const W2=250*f,H2=34*f,X=c[0]-W2/2,Y=b+30*f,tx=X+62*f,sp=74*f,hw=q.w/q.t*sp,beatOn=Math.max(0,1-Math.abs(P.hv-Math.round(P.hv))*5);box(X-4*f,Y-4*f,W2+8*f,H2+8*f,14*f,'#12343b');box(X,Y,W2,H2,10*f,'#2b6a70');box(tx-hw,Y,hw*2,H2,7*f,hot?'#fff3dc':'#ffc64a');
+  g.strokeStyle='#12343b';g.lineWidth=2.5*f;g.beginPath();g.moveTo(tx,Y);g.lineTo(tx,Y+H2);g.stroke();
+  let b0=Math.ceil(P.hv-q.w/q.t);if(b0<=P.nq)b0=P.nq+1;let hand=P.last?-P.last:-1;g.save();g.beginPath();g.rect(X,Y-8*f,W2,H2+16*f);g.clip();g.globalAlpha=lk||z?.4:1;
+  for(let n=b0;n<b0+4;n++,hand=-hand){const x=tx+(n-P.hv)*sp,m=n===b0?1:.82,y2=Y+H2/2,R2=13*f*m*(n===b0&&!calm?1+beatOn*.14:1);if(x>X+W2+R2)break;disc(x,y2,R2+2.5*f,'#12343b');disc(x,y2,R2,n===b0?hot?'#e8472f':'#fff3dc':'#a9c6c4');poly([[x+hand*7*f*m,y2],[x-hand*4.5*f*m,y2-6.5*f*m],[x-hand*4.5*f*m,y2+6.5*f*m]],n===b0&&hot?'#fff':'#12343b')}
+  g.restore()}
  const dn=$('bJ').offsetParent?'Drop':RACE&&!RACE.cpu&&!RACE.k?'S':'Down';
- callout(c[0],c[1]-150*Math.max(1,f*.95),lk?'Feet locked. Resting...':z&&P.grip<30?'Lost your grip!':P.ht>0&&P.hk?['','Good!','Perfect!','Off the beat!'][P.hk]+(P.hk<3&&P.hc>1?` x${P.hc}`:''):low?`Hold ${dn} to rest`:P.last?'Tap as the ring closes':'Tap left as the ring closes',z||low&&!lk)}
+ callout(c[0],c[1]-150*Math.max(1,f*.95),lk?'Feet locked. Resting...':z&&P.grip<30?'Lost your grip!':P.ht>0&&P.hk?['','Good!','Perfect!','Off the beat!'][P.hk]+(P.hk<3&&P.hc>1?` x${P.hc}`:''):low?`Hold ${dn} to rest`:P.last?'Tap when the arrow is on gold':'Tap left when the arrow is on gold',z||low&&!lk)}
 function ui(){tag();wallCue();tramCue();breath();energyCue();gripCue();ropeCue();const m=P.h;if(P.st==='mast'&&mode==='play'){const c=pr(m.x,P.y-REACH),x=c[0]+58,y=c[1]-14,[at,wd]=spot(m);box(x,y,150,28,8,'#12343b');box(x+6+138*(at-wd/2),y+6,138*wd,16,4,m.up?wd>.31?'#ffc64a':wd>.25?'#ffa24a':'#ff6a43':'#ffc64a');box(x+3+138*(m.sp||0),y+2,7,24,3,'#fff')}
  if(P.lift&&P.st==='ground'){const c=pr(P.x,P.y),q=P.lift.o;box(c[0]-62,c[1]-120,16,96,5,'#12343b');box(c[0]-59,c[1]-27-90*q,10,90*q,4,'#ffc64a')}}
 function draw(tv){if(!tv)view();if(!tv&&stillsReady()&&IN.t>=DIVE){drawStills();const k=dpr*sc;g.setTransform(k,0,0,k,0,0);lightsOver();return}
