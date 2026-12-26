@@ -303,7 +303,7 @@ const STAGES=[
   ...[0,1,2].map(i=>({k:'barrel',x:1615+i*190,w:112,y:500,belt:[-125,-145,-165][i]})),dock(2150,280),dock(2850,270),
   {k:'barge',x:3180,w:170,y:510,mv:190,per:4.2},dock(3640,420),...[1,2,3,4,5,6,7,8,9].map(i=>({k:'pole',x:STEP0+i*STEP-23,w:46,y:500})),dock(5272,1240),dock(6732,420,100,{cp:0})],
   ropes:[{ax:2635,ay:100,len:310,th:.6,om:0}],wheels:WHEELS.map(([w,a,...gaps],i)=>({x:STEP0+STEP*(i+.5),w,a,back:w<0,sp:gaps.map((_,j)=>gaps.slice(0,j).reduce((p,c)=>p+c,0)/gaps.reduce((p,c)=>p+c)*TAU)})),steps:[0,1,2,3,4,5,6,7,8,9,10].map(i=>STEP0+i*STEP),haul:{x0:5440,goal:6402},sleds:[5600,5830,6060].map((x,i)=>({x,o:0,sv:0,h:64+i*12})),hull:{x0:6512,W:220,H:300,y0:500,top:100},end:{x:6972},
-  zones:[[0,'Buoy hop','They sink under your weight. Keep moving.'],[1330,'Rolling barrels','They roll you backwards. Jump early.'],[2160,'Crane swing','Catch the rope, then jump off on the forward swing.'],[2860,'Ferry deck','Wait for the ferry, then ride it over.'],[3660,'Counter wheels','Step right to the next pole when a wide gap comes down. The middle three turn the other way.'],[5300,'Cargo push','Hold right to lean in. Heave when the needle is on the gold. Let go to rest.'],[6450,'Hull run','Your legs are tired. Stand still to catch your breath, then sprint up and jump near the top.']]})},
+  zones:[[0,'Buoy hop','They sink under your weight. Keep moving.'],[1330,'Rolling barrels','They roll you backwards. Jump early.'],[2160,'Crane swing','Catch the rope and build momentum: hold right as you swing forward, left as you swing back. Jump on the forward swing.'],[2860,'Ferry deck','Wait for the ferry, then ride it over.'],[3660,'Counter wheels','Step right to the next pole when a wide gap comes down. The middle three turn the other way.'],[5300,'Cargo push','Hold right to lean in. Heave when the needle is on the gold. Let go to rest.'],[6450,'Hull run','Your legs are tired. Stand still to catch your breath, then sprint up and jump near the top.']]})},
 {name:'The Shipyard',blurb:'Timing, power, stamina',limit:100,weary:1,path:[0,685,1555,2250,3125,4450],rock:['#c98a68','#93594c','#5b3340'],sea:['#d97a5a','#6d3148'],
  build:()=>({plats:[dock(0,380),dock(560,115,-20),dock(690,120,205,{cp:0}),{k:'beam',x:870,w:650,y:430},{k:'dock',x:1520,w:70,y:430,cp:1},dock(2150,200),dock(3050,150,400),{k:'belt',x:3730,w:620,y:500,belt:-240},dock(4350,880)],
   masts:[{x:450,y:400,n:12,gap:50}],hammers:[{x:1010,floor:430,per:2.4,ph:0},{x:1200,floor:430,per:2.4,ph:.4},{x:1390,floor:430,per:2.1,ph:.1,alt:.7}],
@@ -322,7 +322,7 @@ const STAGES=[
   rails:[{x0:4590,x1:5060,y0:285,y1:432},{x0:5135,x1:5600,y0:392,dip:84}],
   spins:[[3700,2.5],[3880,-2.9],[4060,3.2],[4240,-3.3]].map(([x,w])=>({x,w,a:0})),
   ropes:[{ax:3125,ay:70,len:300,th:.6,om:0}],end:{x:8222},
-  zones:[[0,'Keel ledges','Shuffle along by your fingertips. Leap the gaps.'],[1140,'Swinging lamps','Leap when the next lamp swings toward you.'],[2070,'Rotten planks','They snap after a moment. Do not rest here.'],[2790,'Long rope','Build a big swing, then let go.'],[3400,'Turning masts','The mast spins you around it. Jump when the arrow turns gold.'],[4350,'Tram rail','Glide down, then jump with the handle to the curved rail before this one ends.'],[5640,'Harbour wheel','Catch the rim. Tap left and right to swing, then leap off the far side.'],[6032,'Drifting ledges','Tap left and right to swing your body. Jump on the forward swing as the next ledge drifts close.'],[7072,'Swing trolley','This rail is flat. Only your swing moves it. Ride to the end, then swing and leap.']]})},
+  zones:[[0,'Keel ledges','Shuffle along by your fingertips. Leap the gaps.'],[1140,'Swinging lamps','Leap when the next lamp swings toward you.'],[2070,'Rotten planks','They snap after a moment. Do not rest here.'],[2790,'Long rope','Build momentum: hold right as you swing forward, left as you swing back. Jump when the swing is big.'],[3400,'Turning masts','The mast spins you around it. Jump when the arrow turns gold.'],[4350,'Tram rail','Glide down, then jump with the handle to the curved rail before this one ends.'],[5640,'Harbour wheel','Catch the rim. Tap left and right in time with your swing to build momentum, then leap off the far side.'],[6032,'Drifting ledges','Tap left and right in time with your swing to build momentum. Jump on the forward swing as the next ledge drifts close.'],[7072,'Swing trolley','This rail is flat. Only momentum moves it. Tap left and right in time with your swing, then leap at the end.']]})},
 {name:'The Lighthouse',blurb:'Climb and time it',limit:60,path:[1],rock:['#4a6d7a','#2f5062','#1a3446'],sea:['#1d4f68','#081c33'],night:1,
  build:()=>({plats:[{k:'floor',x:284,w:252,y:500,cp:1},...[-700,FL2,FL3].map(y=>({k:'floor',x:284,w:252,y,cp:1}))],zy:[1e9,-690,FL2+10,FL3+10],
   holds:GRIPS.flatMap((q,r)=>[...q].flatMap((v,c)=>v==='.'?[]:[{k:'grip',x:330+c*80,y:-880-r*55,c,r,crumble:v==='x'?1:0,top:r===GRIPS.length-1}])),
@@ -1245,8 +1245,21 @@ function tag(){const p=TN&&mode==='play'&&TN.players[TN.order[TN.turn]];if(!p||P
  if(TN.rule==='three')for(let i=0;i<3;i++)disc(c[0]-14+i*14,y-f-6,4.5,i<3-falls?'#ffc64a':'#12343b')}
 const keyName=()=>RACE&&!RACE.cpu?RACE.k?'Up':'W':$('bJ').offsetParent?'Action':'Space';
 function callout(x,y,text,hot){const f=Math.max(17,15/sc);g.font=`800 ${f}px "Zen Maru Gothic",system-ui,sans-serif`;const w=g.measureText(text).width+f*1.5,h=f*2,b=calm?0:Math.abs(Math.sin(T*7))*4;box(x-w/2-3,y-h/2-3-b,w+6,h+6,h/2+3,'#12343b');box(x-w/2,y-h/2-b,w,h,h/2,hot?'#e8472f':'#ffc64a');g.fillStyle=hot?'#fff':'#12343b';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1-b);g.textAlign='start';g.textBaseline='alphabetic'}
+// would a jump right now reach something? Follows the same path the jump would take, holding right
+function reaches(v,vy,kick){let x=P.x,y=P.y;const past=P.h.k?P.h.hx+(P.h.w||0)+20:x+40;for(let i=1;i<=75;i++){const t=i/60;if(!kick)v+=cl(RUN-v,-25,25);vy=Math.min(vy+G/60,1100);x+=v/60;const o=y;y+=vy/60;if(vy<0)continue;
+  for(const p of L.plats)if(p.x+p.w>past+40&&x>p.x-8&&x<p.x+p.w&&o<=p.y+6&&y>=p.y)return true;
+  const hy=y-REACH+4;for(const h of L.holds){if(h===P.h||h.br>=1.3||!h.w||h.x<P.x)continue;const hx=h.hx+(h.vx||0)*t;if(hx>past&&x>hx-4&&x<hx+h.w+4&&Math.abs(hy-h.hy)<24)return true}
+  if(y>WATER)return false}return false}
+const jumpOff=(om,th,len)=>{const v=om*len;return reaches(v*Math.cos(th)*.95+110,-Math.abs(v*Math.sin(th))*.6-430,0)};
+// every swing you have to build yourself: which way to push, how much momentum there is, and when it is enough
+function swingCue(){const h=P.h,st=P.st;if(!(st==='swing'||st==='roll'||st==='sway'))return false;const f=Math.max(1,.95/sc),c=pr(P.x,P.y),rope=st==='swing',om=rope?h.om:P.so;
+ const m=rope?Math.acos(cl(Math.cos(h.th)-h.om*h.om/(2*G*.9/h.len),-1,1))/1.1:Math.hypot(P.so,P.sw*6.16)/5.4,need=rope?.62:.72,full=cl(m,0,1);let go;
+ if(rope)go=h.om>0&&jumpOff(h.om,h.th,h.len);else if(st==='sway'&&h.k==='drift')go=P.so>1.5&&reaches(P.so*58*Math.cos(P.sw)+55+(h.vx||0)*.4,-500,0);else{const last=h.k==='rim'||h.mx>=h.len-1,far=h.k==='rim'?h.hx>h.x-10:1;go=last&&far&&P.so>3.9&&P.sw>-.35}
+ const w=132*f,x=c[0]-w/2,y=c[1]+26*f;box(x-4*f,y-4*f,w+8*f,46*f,11*f,'#12343bee');g.fillStyle='#fff3dc';g.font=`800 ${15*f}px "Zen Maru Gothic",system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('Momentum',c[0],y+10*f);
+ box(x+5*f,y+22*f,w-10*f,13*f,6*f,'#2b6a70');if(full>.04)box(x+5*f,y+22*f,Math.max(13*f,(w-10*f)*full),13*f,6*f,m>=need?'#ffc64a':'#8fd6dc');line([[x+5*f+(w-10*f)*need,y+19*f],[x+5*f+(w-10*f)*need,y+38*f]],'#fff3dc',3*f);g.textAlign='start';g.textBaseline='alphabetic';
+ const verb=rope?'Hold':'Tap';callout(c[0],c[1]-176,go?'Jump!':`${verb} ${om>=0?'right':'left'}`,go);return true}
 function tramCue(){if(mode!=='play'||ready>0||respawn)return;const c=pr(P.x,P.y),h=P.h;if(P.st==='glide'){const R=L.rails[h.ri],k=h.mx/(R.x1-R.x0);if(k>.84)callout(c[0],c[1]-176,'Jump!',1)}
- else if(P.st==='roll'||P.st==='sway'&&h.k==='rim'){const last=h.k==='rim'||h.mx>=h.len-1,far=h.k==='rim'?h.hx>h.x-10:1;if(last&&far&&P.so>3.9&&P.sw>-.35)callout(c[0],c[1]-176,'Jump!',1);else callout(c[0],c[1]-176,P.so>=0?'Tap right':'Tap left')}}
+ else swingCue()}
 // the holds within reach, marked on top of everything so that no ledge or runner can hide them
 function gripCue(){if(P.st!=='wall'||mode!=='play'||ready>0||respawn)return;const s=segs[0],f=Math.max(1,.95/sc),h=P.h,seen=new Set();
  const arrow=(ax,ay,d)=>{const k=1.15*f;disc(ax,ay,19*f,'#12343b');disc(ax,ay,15.5*f,'#ffc64a');poly(d?[[ax+d*10*k,ay],[ax-d*6*k,ay-9*k],[ax-d*6*k,ay+9*k]]:[[ax,ay-10*k],[ax-9*k,ay+6*k],[ax+9*k,ay+6*k]],'#12343b')};
@@ -1668,9 +1681,13 @@ const cur=()=>TN?.players[TN.order[TN.turn]],turnKey=()=>TN?`${TN.id}-${TN.phase
 const myTurn=()=>live()&&cur()?.id===me;
 /* nothing from the network is trusted: every message is rebuilt from the fields it should have */
 const cleanRes=r=>({ok:!!r?.ok,time:num(r?.time,0,9999),falls:Math.round(num(r?.falls,0,999)),prog:num(r?.prog,0,1),why:str(r?.why,20)});
-const cleanWho=p=>({id:str(p?.id,12),name:str(p?.name,16).trim(),look:cleanLook(p?.look)});
+/* Raise BUILD whenever the rules of a room change. A phone can hold on to an old copy of the page, so:
+   a player older than the host reloads by itself, the host sees who still has to, and the time-only rule
+   travels as 'half' plus a flag, because copies that do not know it would fall back to one fall and out. */
+const BUILD=2,ruleOut=o=>o&&o.rule==='time'?{...o,rule:'half',free:1}:o,ruleIn=o=>o?.free?'time':Object.hasOwn(RULE,o?.rule)?o.rule:'time';
+const cleanWho=p=>({id:str(p?.id,12),v:Math.round(num(p?.v,0,999)),name:str(p?.name,16).trim(),look:cleanLook(p?.look)});
 function cleanTN(t){if(!t||!Array.isArray(t.players)||!t.players.length||t.players.length>MAXP||!Array.isArray(t.order))return null;const n=t.players.length,int=(v,a,b)=>Math.round(num(v,a,b));
- const q={id:str(t.id,8),rule:Object.hasOwn(RULE,t.rule)?t.rule:'one',round:int(t.round,0,3),turn:int(t.turn,0,MAXP),order:t.order.slice(0,MAXP).filter(i=>Number.isInteger(i)&&i>=0&&i<n),phase:['play','board','over'].includes(t.phase)?t.phase:'play',last:t.last==null?null:int(t.last,0,n-1),
+ const q={id:str(t.id,8),rule:ruleIn(t),round:int(t.round,0,3),turn:int(t.turn,0,MAXP),order:t.order.slice(0,MAXP).filter(i=>Number.isInteger(i)&&i>=0&&i<n),phase:['play','board','over'].includes(t.phase)?t.phase:'play',last:t.last==null?null:int(t.last,0,n-1),
   players:t.players.map(p=>({...cleanWho(p),name:str(p?.name,20)||'Player',res:(Array.isArray(p?.res)?p.res:[]).slice(0,4).map(cleanRes),out:p?.out==null?null:int(p.out,0,3),cut:p?.cut?1:0,left:p?.left?1:0}))};
  return q.phase==='play'&&!q.players[q.order[q.turn]]?null:q}
 /* the wire: Phoenix channel messages over one WebSocket */
@@ -1685,7 +1702,7 @@ function connect(){const R=ROOM;if(!R)return;clearTimeout(R.retry);const top='re
  ws.onclose=()=>{if(ROOM!==R||R.ws!==ws)return;R.up=false;if(!R.was&&(R.tries||0)>=2)return netFail('The room server could not be reached. Check your connection and try again.');R.tries=(R.tries||0)+1;R.retry=setTimeout(connect,Math.min(10,R.tries*1.5)*1000);badge()}}
 function send(t,d={}){const R=ROOM;if(R?.up&&R.ws.readyState===1)R.ws.send(JSON.stringify({topic:'realtime:lantern-'+R.code,event:'broadcast',payload:{type:'broadcast',event:'m',payload:{t,from:me,...d}},ref:String(++R.ref),join_ref:'1'}))}
 const hello=()=>send('hi',{who:self1()});
-const self1=()=>({id:me,name:store.name||'',look:cleanLook(store.look)});
+const self1=()=>({id:me,v:BUILD,name:store.name||'',look:cleanLook(store.look)});
 // background tabs slow their timers down, but not a worker's
 let beatW=null;const tick=()=>{const R=ROOM;if(!R)return;if(R.ws?.readyState===1){if(Date.now()-R.alive>65e3)return R.ws.close();R.ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++R.ref)}))}if(R.host)push();else if(R.up&&Date.now()-R.heard>50e3)hello();badge()};
 function beatOn(){if(beatW)return;try{beatW=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),20000)'],{type:'text/javascript'})));beatW.onmessage=tick}catch(e){const i=setInterval(tick,2e4);beatW={terminate(){clearInterval(i)}}}}
@@ -1694,7 +1711,7 @@ async function awake(){try{if(ROOM&&!document.hidden)await navigator.wakeLock?.r
 document.addEventListener('visibilitychange',()=>{if(!ROOM)return;awake();if(document.hidden)settle();else if(!ROOM.up&&ROOM.was){ROOM.tries=0;connect()}});
 /* messages */
 const saveRoom=()=>{const R=ROOM;if(R)sess(RK,JSON.stringify({code:R.code,host:R.host,people:R.people,rule:R.rule,plays:R.plays,tn:R.host?TN:null}))};
-let pushT=0;function push(){clearTimeout(pushT);pushT=setTimeout(()=>{if(ROOM?.host)send('state',{people:ROOM.people,rule:ROOM.rule,tn:TN})},250)}
+let pushT=0;function push(){clearTimeout(pushT);pushT=setTimeout(()=>{if(ROOM?.host)send('state',{v:BUILD,people:ROOM.people,...ruleOut({rule:ROOM.rule}),tn:ruleOut(TN)})},250)}
 function hear(m){const R=ROOM,from=str(m.from,12);
  if(m.t==='mv'){if(!live()||from!==cur().id||m.key!==turnKey()||from===me)return;if(!m.k||!Array.isArray(m.e)||!(m.c>0&&m.c<=240))return;if(R.watch?.key!==m.key)watchStart(m.key);const w=R.watch;if(m.n<=w.n)return;w.n=m.n;w.q.push({k:m.k,e:m.e.slice(0,240),c:m.c|0});return}
  if(R.host){
@@ -1706,7 +1723,7 @@ function hear(m){const R=ROOM,from=str(m.from,12);
   return}
  if(m.t==='full'&&m.to===me)return netFail('That room already has 30 players.');
  if(m.t==='closed'&&from===R.boss)return netFail('The host closed the room.');
- if(m.t==='state'){if(R.boss&&from!==R.boss)return;R.boss=from;R.heard=Date.now();R.people=(Array.isArray(m.people)?m.people:[]).slice(0,MAXP).map(cleanWho);R.rule=Object.hasOwn(RULE,m.rule)?m.rule:'one';const t=cleanTN(m.tn),was=R.key;clearTimeout(R.join);saveRoom();
+ if(m.t==='state'){if(R.boss&&from!==R.boss)return;R.boss=from;R.heard=Date.now();if(m.v>BUILD&&!R.rec&&!R.sent&&sess('lantern-run-fresh')!==String(m.v)){sess('lantern-run-fresh',String(m.v));saveRoom();location.reload();return}R.people=(Array.isArray(m.people)?m.people:[]).slice(0,MAXP).map(cleanWho);R.rule=ruleIn(m);const t=cleanTN(m.tn),was=R.key;clearTimeout(R.join);saveRoom();
   const old=TN;TN=t;const k=turnKey();TN=old;if(k===was){if(t)TN=t;else drawRoom();return}
   R.next={t,k};settle()}}
 /* apply a waiting result or state once the replay on this screen has caught up */
@@ -1772,7 +1789,7 @@ function openNet(code=''){$('nin').hidden=false;$('nroom').hidden=true;$('net').
 function drawRoom(){const R=ROOM;$('nin').hidden=true;$('nroom').hidden=false;$('ncode').textContent=R.code;$('nrule').value=R.rule;$('nrule').disabled=!R.host;$('nplays').parentNode.hidden=!R.host;$('nplays').checked=!R.plays;$('nstart').hidden=!R.host;
  const ppl=R.people.filter(p=>!(R.host&&p.id===me&&!R.plays));$('nstart').disabled=ppl.length<2;$('nstart').style.opacity=ppl.length<2?.5:1;
  if(!drawQR($('qr'),joinURL()))$('qr').hidden=true;
- $('nlist').replaceChildren(...ppl.map((p,i)=>{const d=document.createElement('div'),c=document.createElement('canvas'),s=document.createElement('span');c.width=104;c.height=120;portrait(c,p.look);s.textContent=(p.name||`Player ${i+1}`)+(p.id===me?' (you)':'');d.append(c,s);return d}));badge();if(R.up)$('ns').textContent=roomLine()}
+ $('nlist').replaceChildren(...ppl.map((p,i)=>{const d=document.createElement('div'),c=document.createElement('canvas'),s=document.createElement('span');c.width=104;c.height=120;portrait(c,p.look);s.textContent=(p.name||`Player ${i+1}`)+(p.id===me?' (you)':R.host&&p.v<BUILD?' (old copy: ask them to refresh the page)':'');d.append(c,s);return d}));badge();if(R.up)$('ns').textContent=roomLine()}
 function openRoom(o){audio();ROOM={people:[],rule:'one',plays:true,heard:Date.now(),...o};saveRoom();beatOn();awake();connect()}
 const keepName=()=>{store.name=$('nname').value.trim().slice(0,16);save()};
 $('netb').onclick=()=>openNet();$('nshut').onclick=()=>{$('net').hidden=true;openMany('netb')};
