@@ -1533,7 +1533,7 @@ const OV=2.3,DIVE=5.3;
 let IN=null,lit=1;
 function intro(i,f,t=0){endRace();drill=null;audio();full=f;total=t;load(i);release();const A=DIVE+2.6,B=A+(i===3?9:cl(L.end.x/560,10,14));IN={i,t:0,shot:0,want:0,A,B,C:B+2.2,x:P.x,y:P.y,part:0,zone:-1,z:0,on:0,...survey()};mode='intro';coarse=cl(store.pan||.8,.5,1);size();show('intro');document.activeElement?.blur?.();
  const S=STAGES[i];$('ck').textContent=`Stage ${['one','two','three','four'][i]} of four`;$('cn').textContent=S.name;$('cl').textContent=S.limit?`${S.limit} seconds`:'No clock. Only your grip.';$('card').style.opacity=1;$('cap').textContent='';snap();score(i);dropStills()}
-function endIntro(skip){if(mode!=='intro')return;dropStills();const{i}=IN;hushScore(skip?.25:1.6);IN=null;mode='over';size();if(TN){nextSeed=P.seed;load(i);lit=1;handoff();return}nextSeed=i===3?P.seed:0;start(i,full,total);lit=skip?.6:.15}
+function endIntro(skip){if(mode!=='intro')return;dropStills();const{i}=IN;hushScore(skip?.25:1.6);IN=null;mode='over';size();nextSeed=i===3?P.seed:0;start(i,full,total);lit=skip?.6:.15}
 function introStep(dt){const q=IN;q.t+=dt;time+=dt;const end=L.end.x||0;
  if(q.t<q.A){if(q.t>OV&&!q.shown){q.shown=1;$('card').style.opacity=0;$('cap').textContent=`${L.zones.length} obstacles`}
   if(q.t>DIVE&&q.shown===1){q.shown=2;$('cap').textContent=''}
@@ -1723,7 +1723,7 @@ const cleanRes=r=>({ok:!!r?.ok,time:num(r?.time,0,9999),falls:Math.round(num(r?.
 /* Raise BUILD whenever the rules of a room change. A phone can hold on to an old copy of the page, so:
    a player older than the host reloads by itself, the host sees who still has to, and the time-only rule
    travels as 'half' plus a flag, because copies that do not know it would fall back to one fall and out. */
-const BUILD=4,ruleOut=o=>o&&o.rule==='time'?{...o,rule:'half',free:1}:o,ruleIn=o=>o?.free?'time':Object.hasOwn(RULE,o?.rule)?o.rule:'time';
+const BUILD=5,ruleOut=o=>o&&o.rule==='time'?{...o,rule:'half',free:1}:o,ruleIn=o=>o?.free?'time':Object.hasOwn(RULE,o?.rule)?o.rule:'time';
 const cleanWho=p=>({id:str(p?.id,12),v:Math.round(num(p?.v,0,999)),name:str(p?.name,16).trim(),look:cleanLook(p?.look)});
 function cleanTN(t){if(!t||!Array.isArray(t.players)||!t.players.length||t.players.length>MAXP||!Array.isArray(t.order))return null;const n=t.players.length,int=(v,a,b)=>Math.round(num(v,a,b));
  const q={id:str(t.id,8),rule:ruleIn(t),all:t.all?1:0,round:int(t.round,0,3),turn:int(t.turn,0,MAXP),order:t.order.slice(0,MAXP).filter(i=>Number.isInteger(i)&&i>=0&&i<n),phase:['play','board','over'].includes(t.phase)?t.phase:'play',last:t.last==null?null:int(t.last,0,n-1),
@@ -1787,7 +1787,6 @@ function sync(){saveRoom();push();enter()}
 /* show whatever the shared state says is happening now */
 function enter(){const R=ROOM;R.wait=0;R.key=turnKey();R.watch=R.rec=R.end=R.next=null;if(R.sent?.key!==R.key)R.sent=null;acc=0;release();for(const i of['party','stand','board','net','champ','drill','duel'])$(i).hidden=true;endRace();drill=null;if(TN)$('looks').hidden=true;
  if(!TN){hushScore();IN=null;lit=1;mode='menu';load(0);show('none');$('tip').hidden=true;drawRoom();$('net').hidden=false;return badge()}
- const k=TN.id+TN.round;if(TN.phase==='play'&&TN.turn===0&&R.seen!==k){R.seen=k;intro(TN.round,false);return badge()}
  hushScore();IN=null;lit=1;mode='over';load(TN.round);if(TN.phase==='play')turnCard();else standings(TN.phase==='over');badge()}
 const outcome=(p,r)=>r.ok?`${p.name} finished in ${fmt(r.time)} with ${r.falls} ${r.falls===1?'fall':'falls'}. `:`${p.name} is out: ${r.why.toLowerCase()}${r.prog?` after ${Math.round(r.prog*100)}% of the course`:''}. `;
 function turnCard(){const R=ROOM;if(TN.all){if(!myTurn())return waitCard();const p=cur();look=p.look;mode='over';ask(`Ready, ${p.name}?`,`${STAGES[TN.round].name}. All ${TN.order.length} of you run at the same time, each on your own screen. ${RULE[TN.rule]}`,[['Start my run',runTurn],['Leave room',leaveAsk]]);$('pv').hidden=false;portrait($('pv'),p.look);sfx('cheer');navigator.vibrate?.(150);return badge()}
@@ -1831,7 +1830,7 @@ function roomMenu(){ask(`Watching ${cur().name}`,`Room ${ROOM.code}. ${STAGES[TN
 /* who runs after the current player, passing over anyone who has left */
 const upNext=()=>live()&&!TN.all?TN.order.slice(TN.turn+1).map(i=>TN.players[i]).find(p=>!p.left):null;
 const TITLE=document.title;
-function alertMe(){const q=mode==='intro'&&myTurn()&&!TN.all?'You run first! Get ready':upNext()?.id===me?"You're next! Get ready":'';if(q&&ROOM.told!==turnKey()){ROOM.told=turnKey();sfx('next');navigator.vibrate?.([200,120,200])}
+function alertMe(){const q=upNext()?.id===me?"You're next! Get ready":'';if(q&&ROOM.told!==turnKey()){ROOM.told=turnKey();sfx('next');navigator.vibrate?.([200,120,200])}
  document.title=q?"You're next! "+TITLE:myTurn()?'Your turn! '+TITLE:TITLE;return q&&`${q}, ${(myTurn()?cur():upNext()).name}.`}
 function badge(){const R=ROOM,b=$('badge'),mine=R?alertMe():'',nx=R&&upNext(),lost=R&&!R.up,gone=R&&!R.host&&R.up&&R.boss&&Date.now()-R.heard>75e3;b.hidden=!R||!(lost||gone||mine||R.watch);if(!R)document.title=TITLE;b.classList.toggle('next',!!mine&&!lost&&!gone);if(R)b.textContent=lost?'Reconnecting to the room':gone?'The host seems to be offline':mine||`Watching ${cur()?.name||''}${nx?`. Next: ${nx.name}`:''}`;if(R&&!TN&&!$('nroom').hidden)$('ns').textContent=lost?'Connecting.':gone?'The host seems to be offline.':roomLine()}
 /* lobby */
@@ -1880,7 +1879,7 @@ function drawHall(force){if(ROOM||$('nin').hidden)return;const t=wallNow();for(c
 setInterval(hallSync,3000);
 $('ncopy').onclick=async()=>{try{await navigator.clipboard.writeText(joinURL());$('ns').textContent='Link copied.'}catch(e){$('ns').textContent=joinURL()}};
 $('nleave').onclick=leaveAsk;
-$('nstart').onclick=()=>{const R=ROOM;if(!R?.host||R.people.length<2)return;const old=R.all||R.duel?R.people.filter(p=>p.v<BUILD):[];if(old.length){$('ns').textContent=`${old.map(p=>p.name||'A player').join(', ')} must refresh the page first. Their copy of the game is too old to run together.`;return}if(R.duel)return netRace(R.duel.si);TN=newTN(R.people,R.rule);TN.all=R.all?1:0;TN.id=rid(4);R.seen=null;sync();hallSync()};
+$('nstart').onclick=()=>{const R=ROOM;if(!R?.host||R.people.length<2)return;const old=R.all||R.duel?R.people.filter(p=>p.v<BUILD):[];if(old.length){$('ns').textContent=`${old.map(p=>p.name||'A player').join(', ')} must refresh the page first. Their copy of the game is too old to run together.`;return}if(R.duel)return netRace(R.duel.si);TN=newTN(R.people,R.rule);TN.all=R.all?1:0;TN.id=rid(4);sync();hallSync()};
 /* a small QR encoder: byte mode, error level L, versions 1 to 5 (up to 106 characters) */
 function qrCode(text){const b=new TextEncoder().encode(text),v=[17,32,53,78,106].findIndex(n=>b.length<=n)+1;if(!v)return null;const n=17+4*v,D=[19,34,55,80,108][v-1],E=[7,10,15,20,26][v-1],bit=[],put=(x,l)=>{for(let i=l-1;i>=0;i--)bit.push(x>>i&1)};
  put(4,4);put(b.length,8);b.forEach(x=>put(x,8));put(0,4);const w=[];for(let i=0;i<bit.length;i+=8)w.push(bit.slice(i,i+8).reduce((a,x)=>a*2+x,0));for(let i=0;w.length<D;i++)w.push(i%2?17:236);
@@ -1933,7 +1932,8 @@ function setup(){if(!roster.length){roster=[{name:store.name||'',look:cleanLook(
 $('tour').onclick=()=>{const t=savedTN();if(!t)return setup();const left=t.players.filter(p=>p.out==null).length;ask('Tournament in progress',`${STAGES[t.round].name}, with ${left} of ${t.players.length} players still in.`,[['Resume',()=>{TN=t;TN.players.forEach(p=>p.look=cleanLook(p.look));si=TN.round;if(TN.phase==='board'){load(si);standings()}else if(TN.turn===0)round();else{load(si);mode='over';handoff()}}],['Start a new one',()=>{TN=null;saveTN();menu();setup()}],['Back',menu]])};
 function newTN(list,rule){const seen={};const players=list.map((p,i)=>{let n=p.name.trim()||`Player ${i+1}`;const k=n.toLowerCase();if(seen[k])n=`${n.slice(0,13)} ${++seen[k]}`;else seen[k]=1;return{...(p.id?{id:p.id}:{}),name:n,look:{...p.look},res:[],out:null}});return{players,rule,round:0,turn:0,order:players.map((_,i)=>i),phase:'play'}}
 $('tgo').onclick=()=>{if(roster.length<2)return;saveRoster();TN=newTN(roster,$('rule').value);saveTN();$('party').hidden=true;round()};
-const round=()=>intro(TN.round,false);
+// no fly-over in multiplayer: straight to the first player's card
+const round=()=>{audio();endRace();drill=null;IN=null;full=false;total=0;lit=1;load(TN.round);handoff()};
 /* pass rates: how many of those who ran a stage cleared it. The device that runs the tournament keeps the running total */
 const PKEY='lantern-run-passes',ran=r=>r&&!['Left the room','Did not run'].includes(r.why);
 let passes=[0,1,2,3].map(()=>[0,0]);try{const v=JSON.parse(localStorage.getItem(PKEY));if(Array.isArray(v))passes=passes.map((_,i)=>{const n=Math.max(0,Math.round(+v[i]?.[0]||0));return[n,cl(Math.round(+v[i]?.[1]||0),0,n)]})}catch(e){}
