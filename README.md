@@ -47,6 +47,9 @@ Rooms use Supabase Realtime, so they need a project:
 2. In Realtime settings, make sure public access to channels is allowed.
 3. Copy the project URL and the **publishable** key into `ONLINE` in `index.html`, then push.
 
+The host can tick **Public room** to list it for anyone with the game, so nobody needs the code; it leaves the list when it is full
+or has started. The host can also remove a player. **Head to head** can be played on two devices through a room for two.
+
 The **Online room** button appears once both values are filled in. Rooms need no database tables;
 `supabase.sql` is only for the shared high scores, which use the same two values.
 
