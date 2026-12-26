@@ -247,6 +247,8 @@ input,select{color:var(--cream)!important;background:#071820!important;border:2p
 @media(max-width:700px){#menu h1,#menu #first .lead{width:62%;max-width:250px}#menu #first .lead{font-size:14.5px;margin:10px 0 14px}#menu .row{margin-top:16px}#mine span{font-size:13px;padding:4px 10px}}
 @media(max-height:560px) and (min-width:701px){#menu .row{margin-top:14px}}
 #menu #launch .row #prac{font-family:"Kaisei Decol",serif;font-weight:700;font-size:25px}
+/* Practice in lantern gold: second only to the red start button */
+#menu #launch .row #prac{color:#3a1408;text-shadow:0 1px 0 #fff0c4aa;border-color:#fff1c4;background:radial-gradient(circle at 9px 9px,#8a5a1c 0 2px,#0000 2.6px),radial-gradient(circle at calc(100% - 9px) 9px,#8a5a1c 0 2px,#0000 2.6px),radial-gradient(circle at 9px calc(100% - 9px),#8a5a1c 0 2px,#0000 2.6px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#8a5a1c 0 2px,#0000 2.6px),linear-gradient(#ffe2a0,#f6bd55 52%,#e09a34);box-shadow:0 0 0 2px #071820,inset 0 0 0 2px #a8691f66,0 5px 0 #071820,0 0 18px #ffbe5a55}#menu #launch .row #prac::before{color:#3a1408}
 /* start on the left, everything else in two half-height rows beside it. Upright phones stack them instead */
 #launch{margin-top:20px}#menu .keys{margin:14px 0 0;width:100%;justify-content:center;text-align:center}
 @media(min-width:701px),(orientation:landscape){#launch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:44px 44px;gap:12px 16px}#menu #launch>#full{margin:0;grid-row:span 2;width:auto;padding:0 10px;font-size:clamp(20px,2vw,25px)}#menu #launch .row{display:contents}#menu #launch .row button{min-height:0;padding:0 16px;justify-content:center}#menu #launch .row button{grid-row:1}#menu #launch #mode,#menu #launch #many{grid-column:2}#menu #launch #hs,#menu #launch #gfx{grid-column:3}#menu #launch #mode,#menu #launch #gfx{grid-row:2}#menu #launch #prac{grid-column:4;grid-row:1/span 2}#menu #launch .row #prac{font-size:clamp(20px,2vw,25px)}#menu #launch #mode{line-height:1.1;text-align:center}}
@@ -294,7 +296,7 @@ input,select{color:var(--cream)!important;background:#071820!important;border:2p
 <div class="two"><button id="dp0"><canvas id="df0" width="180" height="216"></canvas><b id="dn0"></b></button><span>vs</span><button id="dp1"><canvas id="df1" width="180" height="216"></canvas><b id="dn1"></b></button></div>
 <label for="dop">Race against<select id="dop"><option value="easy">Computer, easy</option><option value="medium">Computer, medium</option><option value="hard">Computer, hard</option><option value="">Another player on this keyboard</option><option value="net" id="donet">Another player on their own device</option></select></label><label for="dst">Stage<select id="dst"></select></label>
 <p id="dkeys"></p><div class="row"><button class="go" id="dgo">Start race</button><button class="alt" id="djoin" hidden>Join a race</button><button class="alt" id="dshut">Close</button></div></div></div>
-<div id="drill" class="veil" hidden><div role="dialog" aria-labelledby="dh"><h2 id="dh">Practice</h2><p>Pick any obstacle. No clock, and nothing goes on the score table.</p><div id="dg"><div id="dl"></div><figure id="df"><canvas id="dv" width="704" height="440" aria-hidden="true"></canvas><figcaption aria-live="polite"><small id="dvs"></small><b id="dvn"></b><span id="dvt"></span></figcaption></figure></div><div class="row"><button class="go" id="dx">Close</button></div></div></div>
+<div id="drill" class="veil" hidden><div role="dialog" aria-labelledby="dh"><h2 id="dh">Practice</h2><p>Pick an obstacle to practice just that one. No clock, and nothing goes on the score table.</p><div id="dg"><div id="dl"></div><figure id="df"><canvas id="dv" width="704" height="440" aria-hidden="true"></canvas><figcaption aria-live="polite"><small id="dvs"></small><b id="dvn"></b><span id="dvt"></span></figcaption></figure></div><div class="row"><button class="go" id="dx">Close</button></div></div></div>
 <div id="board" class="veil" hidden><div role="dialog" aria-labelledby="ht"><h2 id="ht">High scores</h2><div id="tabs"></div><table><thead><tr><th>Rank</th><th>Name</th><th>Time</th><th>Falls</th></tr></thead><tbody id="rows"></tbody></table><p id="note"></p><div id="allrates" class="rates"></div><div class="row"><button class="go" id="shut">Close</button><button id="ratesx" hidden>Reset pass rates</button></div></div></div>
 <script>
 {
@@ -416,7 +418,12 @@ function drillPlace(){const z=drill.z,at=L.zones[z][0],p=si===3?L.plats[z]:L.pla
  else if(L.haul&&z===5)L.sleds.forEach((q,i)=>{q.x=[5600,5830,6060][i];q.o=q.sv=0});
  else if(si===2&&z===3){P.o=20;hold('hang',L.holds.find(h=>h.x===2800))}
  else if(si===2&&z===6){const h=L.holds.find(h=>h.k==='glide');h.ri=1;h.mx=30;h.hx=L.rails[1].x0+30;h.hy=railY(L.rails[1],h.hx);P.o=h.w/2;hold('glide',h);P.v=330}
+ else if(si===1&&z===5){const q=L.slide;P.st='air';P.on=null;P.x=q.x1+90;P.y=q.y1-150;P.vx=430;P.vy=-60;P.face=1}
  scarf.forEach((q,i)=>{q.x=q.px=P.x-7-i*1.6;q.y=q.py=P.y-68+i*5});snap()}
+// practice stops where the next obstacle starts: its platform, its landing, or the hold it hangs from
+function sectionDone(){const z=drill.z,n=L.zones[z+1];if(!n)return false;const o=P.on;if(si===3)return P.st==='ground'&&o===L.plats[z+1]||P.st===['wall','mast','rope'][z]; // the next hold can be caught without landing
+ if(L.haul&&z===5)return L.sleds.at(-1).x>=L.haul.goal-1;if(si===2&&(z===2||z===5))return!!P.h&&(P.st==='hang'&&P.h.x>=n[0]||P.h.k==='rim');
+ return P.st==='ground'&&!!o&&o.x+60>=n[0]}
 function startDrill(i,z){start(i,false);drill={i,z};ready=self.lanternTest?0:BEAT*2;drillPlace();zone=z;tip(L.zones[z])}
 function drillAsk(t,p){const i=si,z=drill.z,last=z>=L.zones.length-1;ask(t,p,[...(mode==='pause'?[['Resume',()=>{mode='play';show('play');document.activeElement?.blur()}]]:[]),['Try it again',()=>startDrill(i,z)],...(last?i<3?[[`Next: ${ZONES[i+1][0]}`,()=>startDrill(i+1,0)]]:[]:[[`Next: ${L.zones[z+1][1]}`,()=>startDrill(i,z+1)]]),['Choose an obstacle',()=>{menu();openDrill()}],['Menu',menu]])}
 const ZONES=STAGES.map(s=>s.build().zones.map(z=>z[1]));
@@ -439,7 +446,7 @@ function step(dt){
  for(const p of parts){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);
  if(mode==='won'){if(si===3&&done>=0&&P.wy){const u=cl(done*2.2,0,1);P.st=u<1?'air':'ground';P.h=P.on=null;P.vx=0;P.vy=u<.5?-1:1;P.x=mix(P.wx,470,u);P.d=-60*u;P.y=mix(P.wy,TOPY-14,u)-Math.sin(u*Math.PI)*70}if(P.st==='ground'){P.vx*=.94;P.x+=P.vx*dt;P.t+=dt}done+=dt;fireworks(dt);voices(dt);if(done>(si===3?3.6:2.8)){done=-1e9;cleared()}movers(dt);cloth(dt);return}
  if(mode==='intro'){introStep(dt);if(mode!=='intro')return}
- if(mode!=='play'){P.t+=dt;movers(dt);cloth(dt);return}
+ if(mode!=='play'){if(drill?.end>0&&(drill.end-=dt)<=0){cleared();return}P.t+=dt;movers(dt);cloth(dt);return}
  if(sad){sadStep(dt);clear();return}
  if(ready>0){const n=Math.ceil(ready/BEAT);ready=Math.max(0,ready-dt);lit=Math.min(1,lit+dt*1.4);if(!ready){goT=.9;sfx('go')}else if(Math.ceil(ready/BEAT)!==n||n===3&&ready>BEAT*3-dt*1.5)sfx('beep');if(zone<0){zone=0;tip(L.zones[0])}voices(dt);movers(dt);cloth(dt);clear();return}
  goT=Math.max(0,goT-dt);
@@ -458,6 +465,7 @@ function step(dt){
  const zi=si===3?L.zy.findLastIndex(v=>P.y<v):L.zones.findLastIndex(z=>P.x>=z[0]);
  if(zi!==zone&&zi>=0){if(zi>zone){tip(L.zones[zi]);if(zi){sfx('cheer');talkT=Math.max(talkT,2);nextTalk=.4;cutTo(1)}}zone=zi}
  if(tipT>0&&(tipT-=dt)<=0)$('tip').hidden=true;
+ if(drill&&sectionDone()){mode='over';drill.end=1.3;P.vx=0;P.buf=0;zone=drill.z+1;tip([0,'Cleared',`That is the end of ${ZONES[si][drill.z]}.`]);sfx('win');puff(P.x,P.y-60,40,'#ffc64a',360);puff(P.x,P.y-60,24,'#e8472f',300);return}
  if(L.end.x?P.st==='ground'&&P.x>=L.end.x:P.y<=L.end.y){mode='won';done=0;P.wx=P.x;P.wy=P.y;cutTo(4);L.lit=1;sfx('win');celebrate();puff(P.x,P.y-90,60,'#ffc64a',420);puff(P.x,P.y-90,40,'#e8472f',360);$('tip').hidden=true}
  cloth(dt);clear()}
 const clear=()=>{I.tj=I.tl=I.tr=0};
@@ -1721,7 +1729,7 @@ let chain=[];
 function soloAward(){const sum=chain.reduce((a,c)=>a+c[0],0),f=chain.reduce((a,c)=>a+c[1],0);$('panel').hidden=true;
  champion([{name:store.name||'You did it!',look:cleanLook(store.look),res:[{ok:true}]}],[],{line:`All four stages in ${fmt(sum)}, with ${f?f+(f===1?' fall':' falls'):'no falls'}.`,more:chain.map((c,i)=>`${STAGES[i].name.replace('The ','')} ${fmt(c[0])}`).join(' · '),
   then(){$('hud').hidden=false;$('panel').hidden=false;($('sign').hidden?$('pb').firstChild:$('nm')).focus({preventScroll:true})}})}
-function cleared(){if(RACE)return;if(TN){turnDone(true);return}if(drill){drillAsk('Nicely done',`You reached the end of ${STAGES[si].name} in practice. Practice times are not saved.`);return}const n=si,b=store.best[n],rec=!b||time<b;if(rec)store.best[n]=time;const sum=total+time,f=falls?`${falls} ${falls===1?'fall':'falls'}. `:'No falls. ';fullFalls=full?(n?fullFalls:0)+falls:0;chain=chain.length>=n?[...chain.slice(0,n),[time,falls]]:[];let msg=`${fmt(time)}. ${f}${rec?'That is your best time.':`Your best is ${fmt(b)}.`}`;
+function cleared(){if(RACE)return;if(TN){turnDone(true);return}if(drill){drillAsk('Nicely done',`You cleared ${ZONES[si][drill.z]}. Practice times are not saved.`);return}const n=si,b=store.best[n],rec=!b||time<b;if(rec)store.best[n]=time;const sum=total+time,f=falls?`${falls} ${falls===1?'fall':'falls'}. `:'No falls. ';fullFalls=full?(n?fullFalls:0)+falls:0;chain=chain.length>=n?[...chain.slice(0,n),[time,falls]]:[];let msg=`${fmt(time)}. ${f}${rec?'That is your best time.':`Your best is ${fmt(b)}.`}`;
  if(full&&n<3)ask(`${STAGES[n].name} cleared`,msg,[[`Go to ${STAGES[n+1].name}`,()=>intro(n+1,true,sum)],['Menu',menu]]);
  else if(full){if(!store.full||sum<store.full)store.full=sum;ask('The lantern is lit',`All four stages in ${fmt(sum)}. Your best full run is ${fmt(store.full)}.`,[['Run it again',()=>intro(0,true)],['Menu',menu]])}
  else ask(n===3?'The lantern is lit':`${STAGES[n].name} cleared`,msg,[...(n<3?[[`Go to ${STAGES[n+1].name}`,()=>intro(n+1,false)]]:[]),['Play again',()=>start(n,false)],['Menu',menu]]);save();offer([...(full&&n===3?[{board:0,time:sum,falls:fullFalls}]:[]),{board:n+1,time,falls}]);if(n===3&&chain.length===4)soloAward()}
